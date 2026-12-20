@@ -24,6 +24,71 @@
     .fade-in { animation: rise .55s both; }
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     video { display: block; width: min(100%, 380px); aspect-ratio: 9 / 16; margin-inline: auto; background: #080e13; }
+    [hidden] { display: none !important; }
+    .workspace-tabs { display: flex; gap: 24px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .workspace-tab { padding: 18px 2px 15px; border-bottom: 2px solid transparent; color: #a4b8ba; font-size: 14px; font-weight: 700; }
+    .workspace-tab[aria-selected="true"] { color: #83e9c6; border-color: #83e9c6; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(280px, 1.05fr); gap: 64px; padding: 48px 0; align-items: start; }
+    .game-kicker { display: flex; align-items: center; gap: 12px; color: #80dfc1; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 700; }
+    .game-kicker::before { content: ''; width: 32px; height: 1px; background: #74e2c1; }
+    .game-title { max-width: 560px; font-size: 48px; line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; margin: 18px 0 0; }
+    .game-copy { max-width: 520px; color: #b6c8c9; margin: 20px 0 0; line-height: 1.75; }
+    .game-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+    .game-field { display: block; color: #d7e5df; font-size: 13px; font-weight: 700; }
+    .game-field select { display: block; width: 100%; height: 48px; margin-top: 8px; padding: 0 12px; border-radius: 6px; }
+    .game-field.full { grid-column: 1 / -1; }
+    .game-start { grid-column: 1 / -1; min-height: 56px; border-radius: 6px; font-size: 16px; font-weight: 700; }
+    .game-aside { padding-top: 28px; }
+    .game-preview-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .game-preview-label { color: #a8b7ba; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+    .game-preview-format { border: 1px solid rgba(255,255,255,.15); border-radius: 6px; padding: 5px 10px; color: #b9c8c6; font-size: 12px; }
+    .game-preview-frame { position: relative; min-height: 430px; display: grid; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.15); background: radial-gradient(circle at 72% 18%, rgba(116,226,193,.14), transparent 28%), linear-gradient(145deg, #17283a 0%, #26315f 48%, #151d35 100%); }
+    .game-preview-orbit { position: absolute; width: 310px; height: 310px; right: -150px; top: -150px; border: 1px solid rgba(116,226,193,.14); border-radius: 50%; box-shadow: 0 0 0 42px rgba(116,226,193,.025), 0 0 0 84px rgba(116,226,193,.018); }
+    .game-preview-content { position: relative; z-index: 1; width: 100%; text-align: center; padding: 32px 24px; }
+    .game-preview-number { color: #ebbd79; font-family: 'Space Grotesk', sans-serif; font-size: 96px; line-height: .9; }
+    .game-preview-topic { margin-top: 20px; color: #92e5c9; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+    .game-preview-style { margin-top: 8px; color: #dce8e4; font-size: 14px; }
+    .game-aside-label { color: #a8c1be; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .game-aside-number { color: #ebbd79; font-family: 'Space Grotesk', sans-serif; font-size: 72px; line-height: 1; margin: 20px 0 8px; }
+    .game-aside-rule { border-top: 1px solid rgba(255,255,255,.12); margin: 22px 0; }
+    .game-stage { max-width: 920px; margin: 0 auto; padding: 40px 0 60px; }
+    .game-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: #c4d6d3; font-size: 14px; font-weight: 700; }
+    .game-toolbar button, .game-ghost { min-height: 42px; padding: 0 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; color: #dcece6; }
+    .game-toolbar button:hover, .game-ghost:hover { background: rgba(255,255,255,.07); }
+    .game-progress { height: 6px; margin: 18px 0 26px; border-radius: 10px; background: #33464b; overflow: hidden; }
+    .game-progress > span { display: block; height: 100%; background: #78e2bb; transition: width .3s ease; }
+    .game-question-header { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+    .game-question { font-size: 30px; line-height: 1.18; font-weight: 700; margin: 10px 0 22px; overflow-wrap: anywhere; }
+    .game-timer { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border: 2px solid #e8ba70; border-radius: 50%; color: #f3cf96; font-size: 18px; font-weight: 700; }
+    .game-image-wrap { margin: 0 0 22px; background: #1d2b2c; border-radius: 6px; overflow: hidden; }
+    .game-image { display: block; width: 100%; height: 250px; object-fit: contain; background: #0c1519; }
+    .game-credit { padding: 8px 12px; color: #a6bbb7; font-size: 11px; line-height: 1.5; }
+    .game-credit a { color: #a7e8d1; text-decoration: underline; }
+    .game-clue { padding: 18px; background: #243932; border-left: 3px solid #ebba78; color: #e6eee8; line-height: 1.5; margin-bottom: 22px; }
+    .game-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .game-option { min-width: 0; min-height: 76px; padding: 14px; display: flex; align-items: center; gap: 14px; text-align: left; border: 1px solid #506163; border-radius: 6px; background: #1b2c30; color: #f2f7f5; font-weight: 600; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+    .game-option:not(:disabled):hover { transform: translateY(-2px); border-color: #a5e8ce; background: #26443f; }
+    .game-option:focus-visible, .workspace-tab:focus-visible { outline: 3px solid #e9bd7a; outline-offset: 3px; }
+    .game-option:disabled { cursor: default; }
+    .game-option.correct { border-color: #86e5a9; background: #1c6045; }
+    .game-option.incorrect { border-color: #ee938c; background: #713e42; }
+    .game-option.dimmed { opacity: .58; }
+    .game-option-key { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 5px; background: rgba(255,255,255,.1); color: #dbf1e7; }
+    .game-option-text { overflow-wrap: anywhere; }
+    .game-option.photo { display: block; padding: 8px; }
+    .game-option.photo img { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: 4px; background: #0c1519; }
+    .game-option.photo .game-option-caption { display: flex; align-items: center; gap: 10px; padding: 10px 4px 3px; }
+    .game-feedback { margin-top: 20px; padding: 18px 20px; border-left: 3px solid #7edfa7; background: #1f3b34; border-radius: 0 6px 6px 0; }
+    .game-feedback.wrong { border-color: #e9a29a; background: #493034; }
+    .game-feedback p { color: #d1e2d9; margin-top: 6px; line-height: 1.5; }
+    .game-next { min-height: 48px; margin-top: 16px; padding: 0 22px; border-radius: 6px; font-weight: 700; }
+    .game-result { padding: 36px 0; text-align: center; }
+    .game-result strong { display: block; color: #88e8c1; font-family: 'Space Grotesk', sans-serif; font-size: 72px; line-height: 1; margin: 22px 0; }
+    .game-result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .game-result-actions button { min-height: 48px; padding: 0 20px; border-radius: 6px; font-weight: 700; }
+    .game-status { color: #edaaa4; margin-top: 14px; line-height: 1.5; }
+    @media (max-width: 700px) { .game-layout { grid-template-columns: 1fr; gap: 32px; padding: 34px 0; } .game-aside { padding-top: 0; } .game-title { font-size: 36px; } .game-question { font-size: 25px; } .game-stage { padding-top: 24px; } .game-preview-frame { min-height: 310px; } .game-preview-number { font-size: 76px; } .game-image { height: 210px; } .game-option.photo img { height: 110px; } }
+    @media (max-width: 420px) { .game-options:not(.photo-options) { grid-template-columns: 1fr; } .game-form { grid-template-columns: 1fr; } .game-field.full, .game-start { grid-column: auto; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -38,7 +103,77 @@
       <span class="flex items-center gap-2 text-xs text-slate-300"><i class="h-2 w-2 rounded-full bg-emerald-300"></i> LOCAL</span>
     </header>
 
-    <main class="grid gap-12 pt-12 lg:grid-cols-[.95fr_1.05fr] lg:gap-16 lg:pt-20">
+    <nav class="workspace-tabs" role="tablist" aria-label="Experiencia">
+      <button id="tab-play" class="workspace-tab" role="tab" aria-selected="true" aria-controls="play-workspace">Jugar quiz</button>
+      <button id="tab-video" class="workspace-tab" role="tab" aria-selected="false" aria-controls="video-workspace">Crear vídeo</button>
+    </nav>
+
+    <main id="play-workspace" role="tabpanel" aria-labelledby="tab-play">
+      <section id="game-setup" class="game-layout">
+        <div class="fade-in">
+          <p class="game-kicker">Partida interactiva · Sin límite de tiempo opcional</p>
+          <h1 class="game-title">Un quiz listo para jugar.</h1>
+          <p class="game-copy">Elige el formato, asignatura y ritmo. Las preguntas, opciones e imágenes aparecerán una a una.</p>
+          <form id="game-form" class="game-form">
+            <label class="game-field full" for="game-style">Tipo de quiz
+              <select id="game-style" class="field">
+                <option value="clasico">Clásico · cuatro respuestas</option>
+                <option value="general">Conocimientos generales</option>
+                <option value="imagenes">Preguntas con imágenes</option>
+                <option value="fotos">Fotografías como opciones</option>
+                <option value="lugares">Identifica lugares</option>
+                <option value="animales">Identifica animales</option>
+                <option value="banderas">Banderas y países</option>
+                <option value="verdadero">Verdadero o falso</option>
+              </select>
+            </label>
+            <label class="game-field" for="game-topic">Asignatura
+              <select id="game-topic" class="field"><option>Mezcla general</option><option>Historia</option><option>Geografía</option><option>Biología</option><option>Lengua</option></select>
+            </label>
+            <label class="game-field" for="game-count">Preguntas
+              <select id="game-count" class="field"><option value="3">3 preguntas</option><option value="5" selected>5 preguntas</option><option value="10">10 preguntas</option></select>
+            </label>
+            <label class="game-field full" for="game-timer">Tiempo por pregunta
+              <select id="game-timer" class="field"><option value="0">Sin límite</option><option value="10">10 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option></select>
+            </label>
+            <button id="game-start" class="primary game-start" type="submit">Comenzar quiz <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="game-setup-error" class="game-status" role="alert" hidden></p>
+        </div>
+        <aside class="game-aside fade-in" aria-label="Resumen de la partida">
+          <div class="game-preview-head">
+            <div><p class="game-preview-label">Tu partida</p><h2 class="mt-1 text-xl font-semibold">Quiz interactivo</h2></div>
+            <span class="game-preview-format" id="game-preview-format">Clásico</span>
+          </div>
+          <div class="game-preview-frame">
+            <div class="game-preview-orbit" aria-hidden="true"></div>
+            <div class="game-preview-content">
+              <div class="game-preview-number" id="game-setup-count">05</div>
+              <p class="text-sm text-slate-300">preguntas por descubrir</p>
+              <p class="game-preview-topic" id="game-setup-topic">MEZCLA GENERAL</p>
+              <p class="game-preview-style" id="game-setup-style">Clásico · cuatro respuestas</p>
+            </div>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span>Feedback inmediato</span><span>·</span><span>Imágenes relacionadas</span><span>·</span><span>+100 por acierto</span></div>
+        </aside>
+      </section>
+      <section id="game-playing" class="game-stage" hidden>
+        <div class="game-toolbar"><button id="game-quit" type="button">← Salir</button><span id="game-progress-text"></span><span id="game-score">0 puntos</span></div>
+        <div id="game-progress" class="game-progress" role="progressbar" aria-label="Progreso del quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <div class="game-question-header"><div><p id="game-category" class="game-kicker"></p><h2 id="game-question" class="game-question"></h2></div><div id="game-clock" class="game-timer" aria-label="Segundos restantes" hidden></div></div>
+        <figure id="game-media" class="game-image-wrap" hidden><img id="game-image" class="game-image" alt="Imagen de la pregunta"><figcaption id="game-credit" class="game-credit"></figcaption></figure>
+        <div id="game-clue" class="game-clue" hidden></div>
+        <div id="game-options" class="game-options"></div>
+        <div id="game-option-credits" class="game-credit" hidden></div>
+        <div id="game-feedback" class="game-feedback" role="status" aria-live="polite" hidden><strong id="game-feedback-title"></strong><p id="game-feedback-detail"></p><button id="game-next" class="primary game-next" type="button">Siguiente pregunta →</button></div>
+      </section>
+      <section id="game-result" class="game-stage game-result" aria-live="polite" hidden>
+        <p class="game-kicker">Partida terminada</p><h2 class="game-question">Tu resultado</h2><strong id="game-result-score"></strong><p id="game-result-detail" class="game-copy"></p>
+        <div class="game-result-actions"><button id="game-replay" class="primary" type="button">Volver a jugar</button><button id="game-new" class="game-ghost" type="button">Cambiar configuración</button></div>
+      </section>
+    </main>
+
+    <main id="video-workspace" role="tabpanel" aria-labelledby="tab-video" class="grid gap-12 pt-12 lg:grid-cols-[.95fr_1.05fr] lg:gap-16 lg:pt-20" hidden>
       <section class="fade-in">
         <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-emerald-200">
           <span class="h-px w-8 bg-emerald-300"></span> Generador automático · Shorts 9:16
@@ -47,7 +182,7 @@
         <p class="mt-5 max-w-lg text-base leading-7 text-slate-300">Preguntas, voz en español y formato vertical listo para el móvil.</p>
 
         <form id="quiz-form" class="mt-9 space-y-6">
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <label class="block text-sm font-medium text-slate-200" for="count">Preguntas
               <select id="count" name="count" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
                 <option value="3">3 preguntas</option>
@@ -62,6 +197,13 @@
                 <option>Geografía</option>
                 <option>Biología</option>
                 <option>Lengua</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-200" for="difficulty">Dificultad
+              <select id="difficulty" name="difficulty" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
+                <option value="facil">Fácil · 3º ESO</option>
+                <option value="medio" selected>Medio · 4º ESO</option>
+                <option value="dificil">Difícil · 1º Bachillerato</option>
               </select>
             </label>
           </div>
@@ -113,6 +255,239 @@
   </div>
 
   <script>
+    const playTab = document.querySelector('#tab-play');
+    const videoTab = document.querySelector('#tab-video');
+    const playWorkspace = document.querySelector('#play-workspace');
+    const videoWorkspace = document.querySelector('#video-workspace');
+    const gameSetup = document.querySelector('#game-setup');
+    const gamePlaying = document.querySelector('#game-playing');
+    const gameResult = document.querySelector('#game-result');
+    const gameForm = document.querySelector('#game-form');
+    const gameStyle = document.querySelector('#game-style');
+    const gameTopic = document.querySelector('#game-topic');
+    const gameCount = document.querySelector('#game-count');
+    const gameTimer = document.querySelector('#game-timer');
+    const gameStart = document.querySelector('#game-start');
+    const gameSetupError = document.querySelector('#game-setup-error');
+    let game = { questions: [], index: 0, score: 0, answered: false, timer: null, deadline: 0, seconds: 0 };
+
+    function showWorkspace(name) {
+      const playing = name === 'play';
+      playWorkspace.hidden = !playing;
+      videoWorkspace.hidden = playing;
+      playTab.setAttribute('aria-selected', String(playing));
+      videoTab.setAttribute('aria-selected', String(!playing));
+    }
+    playTab.addEventListener('click', () => showWorkspace('play'));
+    videoTab.addEventListener('click', () => showWorkspace('video'));
+
+    function updateGameSetup() {
+      const forcedTopics = { general: 'Mezcla general', lugares: 'Geografía', banderas: 'Geografía', animales: 'Biología', fotos: 'Biología' };
+      if (forcedTopics[gameStyle.value]) gameTopic.value = forcedTopics[gameStyle.value];
+      gameTopic.disabled = Boolean(forcedTopics[gameStyle.value]);
+      document.querySelector('#game-setup-count').textContent = gameCount.value.padStart(2, '0');
+      document.querySelector('#game-setup-topic').textContent = gameTopic.value.toLocaleUpperCase('es');
+      document.querySelector('#game-setup-style').textContent = gameStyle.selectedOptions[0].textContent;
+      document.querySelector('#game-preview-format').textContent = gameStyle.value === 'verdadero' ? 'Verdadero / falso' : gameStyle.value === 'clasico' ? 'Clásico' : gameStyle.value === 'banderas' ? 'Banderas' : gameStyle.value === 'lugares' ? 'Lugares' : gameStyle.value === 'animales' ? 'Animales' : 'Visual';
+    }
+    [gameStyle, gameTopic, gameCount].forEach(control => control.addEventListener('change', updateGameSetup));
+    updateGameSetup();
+
+    function showGameScreen(screen) {
+      gameSetup.hidden = screen !== 'setup';
+      gamePlaying.hidden = screen !== 'playing';
+      gameResult.hidden = screen !== 'result';
+    }
+
+    function stopGameTimer() {
+      if (game.timer !== null) clearInterval(game.timer);
+      game.timer = null;
+    }
+
+    function addImageCredit(container, image) {
+      if (!image) return;
+      const author = document.createElement('span');
+      author.textContent = `${image.author} · `;
+      const source = document.createElement('a');
+      source.href = image.source;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = 'Wikimedia Commons';
+      const license = document.createElement('a');
+      license.href = image.license_url;
+      license.target = '_blank';
+      license.rel = 'noopener noreferrer';
+      license.textContent = image.license;
+      container.append(author, source, document.createTextNode(' · '), license);
+    }
+
+    function showImageFallback(question) {
+      const clue = document.querySelector('#game-clue');
+      document.querySelector('#game-media').hidden = true;
+      if (question.fallback) {
+        clue.textContent = question.fallback;
+        clue.hidden = false;
+        if (question.type === 'lugares') document.querySelector('#game-question').textContent = '¿Qué lugar describe esta pista?';
+        if (question.type === 'animales' || question.type === 'fotos') document.querySelector('#game-question').textContent = '¿Qué animal describe esta pista?';
+        if (question.type === 'banderas') document.querySelector('#game-question').textContent = '¿A qué país pertenece la bandera descrita?';
+      } else {
+        clue.hidden = true;
+      }
+    }
+
+    function renderOptions(question, withPhotos) {
+      const options = document.querySelector('#game-options');
+      const credits = document.querySelector('#game-option-credits');
+      options.replaceChildren();
+      credits.replaceChildren();
+      options.classList.toggle('photo-options', withPhotos);
+      credits.hidden = !withPhotos;
+      Object.entries(question.options).forEach(([letter, text]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `game-option${withPhotos ? ' photo' : ''}`;
+        button.dataset.answer = letter;
+        button.setAttribute('aria-label', withPhotos ? `Opción ${letter}: ${text}` : `Opción ${letter}: ${text}`);
+        const key = document.createElement('span');
+        key.className = 'game-option-key';
+        key.textContent = letter;
+        const label = document.createElement('span');
+        label.className = 'game-option-text';
+        label.textContent = withPhotos ? `Opción ${letter}` : text;
+        if (withPhotos) {
+          const imageData = question.option_images[letter];
+          const image = document.createElement('img');
+          image.src = imageData.url;
+          image.alt = `Opción ${letter}: ${text}`;
+          image.addEventListener('error', () => {
+            if (!game.answered && options.classList.contains('photo-options')) {
+              showImageFallback(question);
+              renderOptions(question, false);
+            }
+          }, { once: true });
+          const caption = document.createElement('span');
+          caption.className = 'game-option-caption';
+          caption.append(key, label);
+          button.append(image, caption);
+          const credit = document.createElement('div');
+          credit.append(document.createTextNode(`${letter}: `));
+          addImageCredit(credit, imageData);
+          credits.append(credit);
+        } else {
+          button.append(key, label);
+        }
+        button.addEventListener('click', () => answerGame(letter));
+        options.append(button);
+      });
+    }
+
+    function renderGameQuestion() {
+      stopGameTimer();
+      game.answered = false;
+      const question = game.questions[game.index];
+      const progress = Math.round(game.index / game.questions.length * 100);
+      document.querySelector('#game-progress-text').textContent = `${game.index + 1} / ${game.questions.length}`;
+      document.querySelector('#game-score').textContent = `${game.score} puntos`;
+      document.querySelector('#game-progress').setAttribute('aria-valuenow', progress);
+      document.querySelector('#game-progress span').style.width = `${progress}%`;
+      document.querySelector('#game-category').textContent = question.topic || 'Cultura general';
+      document.querySelector('#game-question').textContent = question.question;
+      document.querySelector('#game-feedback').hidden = true;
+      document.querySelector('#game-clue').hidden = true;
+      const media = document.querySelector('#game-media');
+      const image = document.querySelector('#game-image');
+      const credit = document.querySelector('#game-credit');
+      credit.replaceChildren();
+      if (question.image) {
+        media.hidden = false;
+        image.onerror = () => showImageFallback(question);
+        image.alt = question.type === 'banderas' || question.type === 'lugares' || question.type === 'animales' ? 'Imagen para identificar' : `Imagen relacionada con ${question.image_subject || question.topic}`;
+        image.src = question.image.url;
+        addImageCredit(credit, question.image);
+      } else {
+        media.hidden = true;
+        if (question.fallback && !question.option_images) showImageFallback(question);
+      }
+      renderOptions(question, Boolean(question.option_images));
+      const clock = document.querySelector('#game-clock');
+      clock.hidden = game.seconds === 0;
+      if (game.seconds > 0) {
+        game.deadline = performance.now() + game.seconds * 1000;
+        clock.textContent = game.seconds;
+        game.timer = setInterval(() => {
+          const remaining = Math.max(0, Math.ceil((game.deadline - performance.now()) / 1000));
+          clock.textContent = remaining;
+          if (remaining === 0) answerGame(null);
+        }, 200);
+      }
+    }
+
+    function answerGame(selected) {
+      if (game.answered) return;
+      game.answered = true;
+      stopGameTimer();
+      const question = game.questions[game.index];
+      const correct = selected === question.answer;
+      if (correct) game.score += 100;
+      document.querySelector('#game-score').textContent = `${game.score} puntos`;
+      document.querySelectorAll('#game-options button').forEach(button => {
+        button.disabled = true;
+        if (button.dataset.answer === question.answer) button.classList.add('correct');
+        else if (button.dataset.answer === selected) button.classList.add('incorrect');
+        else button.classList.add('dimmed');
+      });
+      const feedback = document.querySelector('#game-feedback');
+      feedback.classList.toggle('wrong', !correct);
+      document.querySelector('#game-feedback-title').textContent = correct ? '¡Correcto! +100 puntos' : (selected === null ? 'Tiempo agotado' : 'No era esa');
+      document.querySelector('#game-feedback-detail').textContent = question.explanation || `Respuesta correcta: ${question.options[question.answer]}.`;
+      document.querySelector('#game-next').textContent = game.index === game.questions.length - 1 ? 'Ver resultado →' : 'Siguiente pregunta →';
+      feedback.hidden = false;
+    }
+
+    function startGame(questions) {
+      stopGameTimer();
+      game = { questions, index: 0, score: 0, answered: false, timer: null, deadline: 0, seconds: Number(gameTimer.value) };
+      showGameScreen('playing');
+      renderGameQuestion();
+    }
+
+    gameForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      gameStart.disabled = true;
+      gameStart.textContent = 'Preparando partida…';
+      gameSetupError.hidden = true;
+      try {
+        const response = await fetch('/api/quiz', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: gameTopic.value, count: Number(gameCount.value), style: gameStyle.value })
+        });
+        const result = await readApiResponse(response);
+        if (!Array.isArray(result.questions) || !result.questions.length) throw new Error('No hay preguntas disponibles para esta partida.');
+        startGame(result.questions);
+      } catch (error) {
+        gameSetupError.textContent = error.message || 'No se pudo preparar la partida.';
+        gameSetupError.hidden = false;
+      } finally {
+        gameStart.disabled = false;
+        gameStart.textContent = 'Comenzar quiz →';
+      }
+    });
+
+    document.querySelector('#game-next').addEventListener('click', () => {
+      if (!game.answered) return;
+      game.index += 1;
+      if (game.index < game.questions.length) {
+        renderGameQuestion();
+      } else {
+        document.querySelector('#game-result-score').textContent = `${game.score / 100} / ${game.questions.length}`;
+        document.querySelector('#game-result-detail').textContent = `${game.score} puntos · ${Math.round(game.score / (game.questions.length * 100) * 100)} % de aciertos`;
+        showGameScreen('result');
+      }
+    });
+    document.querySelector('#game-quit').addEventListener('click', () => { stopGameTimer(); showGameScreen('setup'); });
+    document.querySelector('#game-replay').addEventListener('click', () => startGame(game.questions));
+    document.querySelector('#game-new').addEventListener('click', () => showGameScreen('setup'));
+
     const form = document.querySelector('#quiz-form');
     const button = document.querySelector('#generate');
     const statusPanel = document.querySelector('#status-panel');
@@ -159,11 +534,28 @@
       progressFill.style.width = `${percent}%`;
     }
 
+    async function readApiResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      const body = await response.text();
+      let payload;
+      try {
+        payload = body ? JSON.parse(body) : null;
+      } catch (_) {
+        const path = new URL(response.url).pathname;
+        throw new Error(`El servidor devolvió una respuesta no válida (HTTP ${response.status}, ${contentType || 'sin tipo'} en ${path}). Revisa la terminal de QuizLab.`);
+      }
+      if (!payload || typeof payload !== 'object') {
+        const path = new URL(response.url).pathname;
+        throw new Error(`El servidor respondió vacío o con un formato inesperado (HTTP ${response.status} en ${path}).`);
+      }
+      if (!response.ok) throw new Error(payload.error || `Error HTTP ${response.status} en el servidor.`);
+      return payload;
+    }
+
     async function pollJob(jobId) {
       while (active) {
         const response = await fetch(`/api/status/${jobId}`);
-        const job = await response.json();
-        if (!response.ok) throw new Error(job.error || 'No se pudo consultar la generación.');
+        const job = await readApiResponse(response);
         showProgress(job.message, job.progress || 0);
         if (job.status === 'complete') {
           saveAnswerHistory(job.correct_answers);
@@ -199,6 +591,7 @@
         const payload = {
           count: Number(form.elements.count.value),
           topic: form.elements.topic.value,
+          difficulty: form.elements.difficulty.value,
           voice: form.querySelector('input[name="voice"]:checked').value,
           random_seed: createRandomSeed(),
           answer_history: getAnswerHistory()
@@ -206,8 +599,7 @@
         const response = await fetch('/api/generate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'No se pudo iniciar la generación.');
+        const result = await readApiResponse(response);
         await pollJob(result.job_id);
       } catch (error) {
         statusError.textContent = error.message;
