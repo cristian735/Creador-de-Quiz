@@ -24,8 +24,9 @@
     .fade-in { animation: rise .55s both; }
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     video { display: block; width: min(100%, 380px); aspect-ratio: 9 / 16; margin-inline: auto; background: #080e13; }
+    #long-video-player { width: min(100%, 760px); aspect-ratio: 16 / 9; }
     [hidden] { display: none !important; }
-    .workspace-tabs { display: flex; gap: 24px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .workspace-tabs { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
     .workspace-tab { padding: 18px 2px 15px; border-bottom: 2px solid transparent; color: #a4b8ba; font-size: 14px; font-weight: 700; }
     .workspace-tab[aria-selected="true"] { color: #83e9c6; border-color: #83e9c6; }
     .game-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(280px, 1.05fr); gap: 64px; padding: 48px 0; align-items: start; }
@@ -106,6 +107,7 @@
     <nav class="workspace-tabs" role="tablist" aria-label="Experiencia">
       <button id="tab-play" class="workspace-tab" role="tab" aria-selected="true" aria-controls="play-workspace">Jugar quiz</button>
       <button id="tab-video" class="workspace-tab" role="tab" aria-selected="false" aria-controls="video-workspace">Crear vídeo</button>
+      <button id="tab-long" class="workspace-tab" role="tab" aria-selected="false" aria-controls="long-workspace">Crear vídeo largo</button>
     </nav>
 
     <main id="play-workspace" role="tabpanel" aria-labelledby="tab-play">
@@ -128,7 +130,10 @@
               </select>
             </label>
             <label class="game-field" for="game-topic">Asignatura
-              <select id="game-topic" class="field"><option>Mezcla general</option><option>Historia</option><option>Geografía</option><option>Biología</option><option>Lengua</option></select>
+              <select id="game-topic" class="field"><option>Mezcla general</option><option>Historia</option><option>Geografía</option><option>Biología</option><option>Lengua</option><option>Matemáticas</option></select>
+            </label>
+            <label class="game-field" id="game-difficulty-field" for="game-difficulty" hidden>Dificultad
+              <select id="game-difficulty" class="field"><option value="facil">Fácil · banderas conocidas</option><option value="medio" selected>Medio · mezcla</option><option value="dificil">Difícil · banderas parecidas</option></select>
             </label>
             <label class="game-field" for="game-count">Preguntas
               <select id="game-count" class="field"><option value="3">3 preguntas</option><option value="5" selected>5 preguntas</option><option value="10">10 preguntas</option></select>
@@ -182,6 +187,19 @@
         <p class="mt-5 max-w-lg text-base leading-7 text-slate-300">Preguntas, voz en español y formato vertical listo para el móvil.</p>
 
         <form id="quiz-form" class="mt-9 space-y-6">
+          <label class="block text-sm font-medium text-slate-200" for="video-style">Tipo de quiz
+            <select id="video-style" name="style" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
+              <option value="clasico">Clásico · cuatro respuestas</option>
+              <option value="general">Conocimientos generales</option>
+              <option value="imagenes">Preguntas con imágenes</option>
+              <option value="fotos">Fotografías como opciones</option>
+              <option value="lugares">Identifica lugares</option>
+              <option value="animales">Identifica animales</option>
+              <option value="banderas">Banderas y países</option>
+              <option value="verdadero">Verdadero o falso</option>
+            </select>
+          </label>
+          <p id="video-style-note" class="text-sm text-slate-300" hidden></p>
           <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <label class="block text-sm font-medium text-slate-200" for="count">Preguntas
               <select id="count" name="count" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
@@ -197,6 +215,7 @@
                 <option>Geografía</option>
                 <option>Biología</option>
                 <option>Lengua</option>
+                <option>Matemáticas</option>
               </select>
             </label>
             <label class="block text-sm font-medium text-slate-200" for="difficulty">Dificultad
@@ -251,14 +270,78 @@
         <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span>Voz neural fluida</span><span>·</span><span>Tic cada segundo</span><span>·</span><span>Campanilla al revelar</span></div>
       </section>
     </main>
+
+    <main id="long-workspace" role="tabpanel" aria-labelledby="tab-long" class="grid gap-12 pt-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-16 lg:pt-20" hidden>
+      <section class="fade-in">
+        <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-emerald-200">
+          <span class="h-px w-8 bg-emerald-300"></span> YouTube · Vídeo largo 16:9
+        </div>
+        <h1 class="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">50 preguntas para YouTube</h1>
+        <p class="mt-5 max-w-lg text-base leading-7 text-slate-300">Gancho de unos 6 segundos, 5 para pensar y 3 para la respuesta. Cada 15 preguntas, la voz pide like y suscripción.</p>
+        <form id="long-form" class="mt-9 space-y-6">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block text-sm font-medium text-slate-200" for="long-topic">Temática
+              <select id="long-topic" name="topic" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
+                {% for subject in long_topics %}
+                <option{% if subject == "Geografía" %} selected{% endif %}>{{ subject }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-200" for="long-difficulty">Dificultad
+              <select id="long-difficulty" name="difficulty" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
+                <option value="facil">Fácil · 3º ESO</option>
+                <option value="medio" selected>Medio · 4º ESO</option>
+                <option value="dificil">Difícil · 1º Bachillerato</option>
+              </select>
+            </label>
+          </div>
+          <p class="text-sm text-slate-300">Elige una asignatura o mezcla general para incluir 10 preguntas de cada materia.</p>
+          <fieldset>
+            <legend class="mb-3 text-sm font-medium text-slate-200">Voz en off</legend>
+            <div class="flex flex-wrap gap-x-6 gap-y-3">
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300"><input class="accent-emerald-300" type="radio" name="long-voice" value="es-ES-ElviraNeural" checked> Elvira</label>
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300"><input class="accent-emerald-300" type="radio" name="long-voice" value="es-ES-AlvaroNeural"> Álvaro</label>
+            </div>
+          </fieldset>
+          <button id="generate-long" class="primary flex min-h-16 w-full items-center justify-center gap-3 rounded-md px-5 text-center text-base font-bold" type="submit">Crear vídeo largo</button>
+        </form>
+        <section id="long-status-panel" class="mt-7 hidden" aria-live="polite">
+          <div class="mb-3 flex items-center justify-between gap-4 text-sm">
+            <span id="long-status-message" class="text-slate-200">Preparando...</span>
+            <span id="long-status-percent" class="shrink-0 font-semibold text-emerald-200">0%</span>
+          </div>
+          <div class="meter h-2 overflow-hidden rounded-full"><div id="long-progress-fill" class="meter-fill h-full w-0 rounded-full"></div></div>
+          <p id="long-status-error" class="mt-3 hidden text-sm leading-6 text-rose-300"></p>
+          <p class="mt-3 text-xs leading-5 text-slate-500">Puede tardar varios minutos: son 50 preguntas con voz y montaje.</p>
+        </section>
+      </section>
+      <section class="fade-in lg:pt-7">
+        <div class="mb-4 flex items-end justify-between gap-3">
+          <div><p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Tu exportación</p><h2 class="mt-1 text-xl font-semibold">Vídeo largo</h2></div>
+          <span class="rounded border border-white/15 px-2.5 py-1 text-xs font-medium text-slate-300">1920 × 1080</span>
+        </div>
+        <div id="long-empty-state" class="grid aspect-video w-full place-items-center border border-dashed border-white/20 bg-slate-950/30 px-8 text-center">
+          <div><p class="text-sm text-slate-300">El vídeo horizontal aparecerá aquí</p><p class="mt-1 text-xs text-slate-500">MP4 · 16:9 · 30 fps · unas 50 preguntas</p></div>
+        </div>
+        <div id="long-video-result" class="hidden overflow-hidden border border-white/15 bg-slate-950/60">
+          <video id="long-video-player" controls playsinline></video>
+          <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
+            <div><p class="text-sm font-semibold">Exportación terminada</p><p id="long-source-label" class="mt-1 text-xs text-slate-400">50 preguntas</p></div>
+            <a id="long-download-link" class="inline-flex min-h-11 items-center rounded-md border border-emerald-200/50 px-4 text-sm font-semibold text-emerald-100" href="#" download>Descargar MP4</a>
+          </div>
+        </div>
+      </section>
+    </main>
     <footer class="mt-16 border-t border-white/10 pt-5 text-xs text-slate-500">QuizLab <span id="year"></span><span class="mx-2">·</span>Generación local</footer>
   </div>
 
   <script>
     const playTab = document.querySelector('#tab-play');
     const videoTab = document.querySelector('#tab-video');
+    const longTab = document.querySelector('#tab-long');
     const playWorkspace = document.querySelector('#play-workspace');
     const videoWorkspace = document.querySelector('#video-workspace');
+    const longWorkspace = document.querySelector('#long-workspace');
     const gameSetup = document.querySelector('#game-setup');
     const gamePlaying = document.querySelector('#game-playing');
     const gameResult = document.querySelector('#game-result');
@@ -272,26 +355,47 @@
     let game = { questions: [], index: 0, score: 0, answered: false, timer: null, deadline: 0, seconds: 0 };
 
     function showWorkspace(name) {
-      const playing = name === 'play';
-      playWorkspace.hidden = !playing;
-      videoWorkspace.hidden = playing;
-      playTab.setAttribute('aria-selected', String(playing));
-      videoTab.setAttribute('aria-selected', String(!playing));
+      playWorkspace.hidden = name !== 'play';
+      videoWorkspace.hidden = name !== 'video';
+      longWorkspace.hidden = name !== 'long';
+      playTab.setAttribute('aria-selected', String(name === 'play'));
+      videoTab.setAttribute('aria-selected', String(name === 'video'));
+      longTab.setAttribute('aria-selected', String(name === 'long'));
     }
     playTab.addEventListener('click', () => showWorkspace('play'));
     videoTab.addEventListener('click', () => showWorkspace('video'));
+    longTab.addEventListener('click', () => showWorkspace('long'));
+    if (location.hash === '#video-largo') showWorkspace('long');
+
+    const forcedTopics = { general: 'Mezcla general', lugares: 'Geografía', banderas: 'Geografía', animales: 'Biología', fotos: 'Biología' };
 
     function updateGameSetup() {
-      const forcedTopics = { general: 'Mezcla general', lugares: 'Geografía', banderas: 'Geografía', animales: 'Biología', fotos: 'Biología' };
       if (forcedTopics[gameStyle.value]) gameTopic.value = forcedTopics[gameStyle.value];
       gameTopic.disabled = Boolean(forcedTopics[gameStyle.value]);
       document.querySelector('#game-setup-count').textContent = gameCount.value.padStart(2, '0');
       document.querySelector('#game-setup-topic').textContent = gameTopic.value.toLocaleUpperCase('es');
       document.querySelector('#game-setup-style').textContent = gameStyle.selectedOptions[0].textContent;
       document.querySelector('#game-preview-format').textContent = gameStyle.value === 'verdadero' ? 'Verdadero / falso' : gameStyle.value === 'clasico' ? 'Clásico' : gameStyle.value === 'banderas' ? 'Banderas' : gameStyle.value === 'lugares' ? 'Lugares' : gameStyle.value === 'animales' ? 'Animales' : 'Visual';
+      document.querySelector('#game-difficulty-field').hidden = gameStyle.value !== 'banderas';
     }
     [gameStyle, gameTopic, gameCount].forEach(control => control.addEventListener('change', updateGameSetup));
     updateGameSetup();
+    const videoStyle = document.querySelector('#video-style');
+    const videoTopic = document.querySelector('#topic');
+    videoStyle.addEventListener('change', () => {
+      if (forcedTopics[videoStyle.value]) videoTopic.value = forcedTopics[videoStyle.value];
+      videoTopic.disabled = Boolean(forcedTopics[videoStyle.value]);
+      const note = document.querySelector('#video-style-note');
+      if (videoStyle.value === 'banderas') {
+        note.textContent = 'Fácil: la bandera es la pregunta. Medio: mezcla de preguntas y respuestas. Difícil: las banderas son las respuestas y se parecen entre sí.';
+        note.hidden = false;
+      } else if (['fotos', 'lugares', 'animales'].includes(videoStyle.value)) {
+        note.textContent = 'Este tipo utiliza un catálogo visual fijo; sus preguntas no cambian según la dificultad. Si no hay imágenes disponibles, se muestran pistas de texto.';
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    });
 
     function showGameScreen(screen) {
       gameSetup.hidden = screen !== 'setup';
@@ -459,7 +563,7 @@
       try {
         const response = await fetch('/api/quiz', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic: gameTopic.value, count: Number(gameCount.value), style: gameStyle.value })
+          body: JSON.stringify({ topic: gameTopic.value, count: Number(gameCount.value), style: gameStyle.value, difficulty: document.querySelector('#game-difficulty').value })
         });
         const result = await readApiResponse(response);
         if (!Array.isArray(result.questions) || !result.questions.length) throw new Error('No hay preguntas disponibles para esta partida.');
@@ -565,7 +669,9 @@
           const sourceLabels = {
             openai: 'Preguntas generadas con OpenAI',
             mixed: 'OpenAI + banco local, sin repetir preguntas',
-            offline: 'Banco local de preguntas rotativas'
+            offline: 'Banco local de preguntas rotativas',
+            calculo: 'Operaciones de cálculo mental generadas en local',
+            catalogo: 'Catálogo visual de preguntas'
           };
           document.querySelector('#source-label').textContent = sourceLabels[job.source] || 'Preguntas listas para reproducir';
           emptyState.classList.add('hidden');
@@ -576,6 +682,69 @@
         await new Promise(resolve => setTimeout(resolve, 1200));
       }
     }
+
+    const longForm = document.querySelector('#long-form');
+    const longButton = document.querySelector('#generate-long');
+    const longStatusPanel = document.querySelector('#long-status-panel');
+    const longStatusMessage = document.querySelector('#long-status-message');
+    const longStatusPercent = document.querySelector('#long-status-percent');
+    const longProgressFill = document.querySelector('#long-progress-fill');
+    const longStatusError = document.querySelector('#long-status-error');
+    const longEmptyState = document.querySelector('#long-empty-state');
+    const longVideoResult = document.querySelector('#long-video-result');
+    let longActive = false;
+
+    longForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (longActive) return;
+      longActive = true;
+      longButton.disabled = true;
+      longStatusPanel.classList.remove('hidden');
+      longStatusError.classList.add('hidden');
+      longVideoResult.classList.add('hidden');
+      longEmptyState.classList.remove('hidden');
+      longStatusMessage.textContent = 'Iniciando vídeo largo...';
+      longStatusPercent.textContent = '0%';
+      longProgressFill.style.width = '0%';
+      try {
+        const topic = longForm.elements.topic.value;
+        const level = longForm.elements.difficulty.selectedOptions[0].textContent;
+        const response = await fetch('/api/generate-long', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic,
+            difficulty: longForm.elements.difficulty.value,
+            voice: longForm.querySelector('input[name="long-voice"]:checked').value
+          })
+        });
+        const result = await readApiResponse(response);
+        while (longActive) {
+          const statusResponse = await fetch(`/api/status/${result.job_id}`);
+          const job = await readApiResponse(statusResponse);
+          longStatusMessage.textContent = job.message;
+          longStatusPercent.textContent = `${job.progress || 0}%`;
+          longProgressFill.style.width = `${job.progress || 0}%`;
+          if (job.status === 'complete') {
+            const videoUrl = `${job.video_url}?t=${Date.now()}`;
+            document.querySelector('#long-video-player').src = videoUrl;
+            document.querySelector('#long-download-link').href = job.video_url;
+            document.querySelector('#long-source-label').textContent = `50 preguntas de ${topic} · ${level}`;
+            longEmptyState.classList.add('hidden');
+            longVideoResult.classList.remove('hidden');
+            break;
+          }
+          if (job.status === 'error') throw new Error(job.message);
+          await new Promise(resolve => setTimeout(resolve, 1200));
+        }
+      } catch (error) {
+        longStatusError.textContent = error.message;
+        longStatusError.classList.remove('hidden');
+      } finally {
+        longActive = false;
+        longButton.disabled = false;
+      }
+    });
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -591,6 +760,7 @@
         const payload = {
           count: Number(form.elements.count.value),
           topic: form.elements.topic.value,
+          style: form.elements.style.value,
           difficulty: form.elements.difficulty.value,
           voice: form.querySelector('input[name="voice"]:checked').value,
           random_seed: createRandomSeed(),

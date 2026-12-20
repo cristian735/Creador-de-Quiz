@@ -36,7 +36,8 @@ app = Flask(__name__)
 JOBS = {}
 JOBS_LOCK = threading.Lock()
 QUESTION_HISTORY_LOCK = threading.Lock()
-TOPICS = ("Mezcla general", "Historia", "Geografía", "Biología", "Lengua")
+MATH_TOPIC = "Matemáticas"
+TOPICS = ("Mezcla general", "Historia", "Geografía", "Biología", "Lengua", MATH_TOPIC)
 QUESTION_IMAGE_PAGES = {
     "¿Qué estrecho separa Europa de África?": "Estrecho de Gibraltar",
     "¿Qué cordillera atraviesa gran parte de América del Sur?": "Cordillera de los Andes",
@@ -72,19 +73,12 @@ DIFFICULTY_LEVELS = {
     "dificil": "Difícil · 1º de Bachillerato",
 }
 
-HOOKS_BY_TOPIC = {
-    "Mezcla general": ("¿Te atreves con cultura general?",),
-    "Historia": ("¿Superarías este reto de historia?",),
-    "Geografía": ("¿Reconoces estos secretos del mundo?",),
-    "Biología": ("¿Sabes cuánto sabe tu cuerpo?",),
-    "Lengua": ("¿Demuestra tu dominio de la lengua?",),
-}
-
-
-def make_hook_text(topic, count, difficulty):
-    level_name = DIFFICULTY_LEVELS[difficulty].split(" · ")[0]
-    base_hook = HOOKS_BY_TOPIC[topic][0]
-    return f"¿Te atreves con {count} preguntas {level_name.lower()}? {base_hook}"
+def make_hook_text(topic, count, difficulty, style="clasico"):
+    level_name = DIFFICULTY_LEVELS[difficulty].split(" · ")[0].lower()
+    subject = "cultura general" if topic == "Mezcla general" else topic
+    if style in VISUAL_STYLES and style != "banderas":
+        return f"{count} preguntas sobre {subject}"
+    return f"{count} preguntas nivel {level_name} sobre {subject}"
 TOPIC_SUBTOPICS = {
     "Historia": (
         "monumentos históricos", "personajes olvidados", "inventos históricos", "civilizaciones antiguas", "guerras clave", "exploradores", "archivos y descubrimientos", "costumbres antiguas",
@@ -338,11 +332,109 @@ def fallback_questions(topic, count, subtopics=None, difficulty="medio"):
     return questions
 
 
+def format_math_number(value):
+    return f"{value:,}".replace(",", ".")
+
+
+def _math_easy_operation():
+    kind = random.choice(("suma", "resta", "multiplicacion", "division"))
+    if kind == "suma":
+        a, b = random.randint(11, 89), random.randint(11, 89)
+        return f"¿Cuánto es {a} + {b}?", a + b
+    if kind == "resta":
+        a = random.randint(41, 99)
+        b = random.randint(11, a - 10)
+        return f"¿Cuánto es {a} − {b}?", a - b
+    if kind == "multiplicacion":
+        a, b = random.randint(2, 10), random.randint(2, 12)
+        return f"¿Cuánto es {a} × {b}?", a * b
+    divisor, quotient = random.randint(2, 9), random.randint(2, 12)
+    return f"¿Cuánto es {divisor * quotient} ÷ {divisor}?", quotient
+
+
+def _math_medium_operation():
+    kind = random.choice(("suma_resta", "porcentaje", "producto", "cuadrado", "ecuacion"))
+    if kind == "suma_resta":
+        a, b = random.randint(101, 499), random.randint(21, 89)
+        if random.random() < 0.5:
+            return f"¿Cuánto es {a} + {b}?", a + b
+        return f"¿Cuánto es {a} − {b}?", a - b
+    if kind == "porcentaje":
+        percent = random.choice((10, 20, 25, 50, 75))
+        base = random.randrange(40, 401, 20)
+        return f"¿Cuánto es el {percent} % de {base}?", base * percent // 100
+    if kind == "producto":
+        factor, other = random.choice((11, 12, 15, 25)), random.randint(4, 12)
+        return f"¿Cuánto es {factor} × {other}?", factor * other
+    if kind == "cuadrado":
+        n = random.randint(11, 25)
+        return f"¿Cuánto es {n}²?", n * n
+    unknown, factor = random.randint(5, 30), random.randint(2, 9)
+    return f"¿Cuál es el valor de x si {factor}x = {factor * unknown}?", unknown
+
+
+def _math_hard_operation():
+    kind = random.choice(("potencia", "raiz", "diferencia_cuadrados", "cuadrado_cercano", "precio"))
+    if kind == "potencia":
+        exponent = random.randint(5, 10)
+        return f"¿Cuánto es 2^{exponent}?", 2 ** exponent
+    if kind == "raiz":
+        root = random.randint(11, 30)
+        return f"¿Cuánto es √{root * root}?", root
+    if kind == "diferencia_cuadrados":
+        k = random.randint(1, 15)
+        return f"¿Cuánto es {100 - k} × {100 + k}?", 10000 - k * k
+    if kind == "cuadrado_cercano":
+        k = random.randint(1, 5)
+        return f"¿Cuánto es {100 - k}²?", (100 - k) ** 2
+    base = random.randrange(100, 501, 25)
+    return f"Un precio de {base} € sube un 20 % y luego baja un 20 %. ¿Cuánto cuesta ahora?", base * 24 // 25
+
+
+MATH_OPERATIONS_BY_DIFFICULTY = {
+    "facil": _math_easy_operation,
+    "medio": _math_medium_operation,
+    "dificil": _math_hard_operation,
+}
+
+
+def _math_distractors(answer):
+    spread = max(2, abs(answer) // 8)
+    candidates = [answer + offset for offset in range(-3 * spread, 3 * spread + 1) if offset and answer + offset > 0]
+    return random.sample(candidates, 3)
+
+
+def generate_math_questions(count, difficulty="medio"):
+    build_operation = MATH_OPERATIONS_BY_DIFFICULTY[difficulty]
+    questions, seen_texts = [], set()
+    for _ in range(count * 50):
+        if len(questions) == count:
+            break
+        text, answer = build_operation()
+        if text in seen_texts:
+            continue
+        seen_texts.add(text)
+        values = [answer, *_math_distractors(answer)]
+        random.shuffle(values)
+        questions.append({
+            "topic": MATH_TOPIC,
+            "question": text,
+            "options": {letter: format_math_number(value) for letter, value in zip(LETTERS, values)},
+            "answer": LETTERS[values.index(answer)],
+            "difficulty": difficulty,
+        })
+    if len(questions) < count:
+        raise ValueError("No se pudieron generar suficientes operaciones.")
+    return questions
+
+
 def generate_questions(topic, count, subtopics=None, random_seed=None, answer_history=None, difficulty="medio"):
     subtopics = subtopics or random.sample(list(TOPIC_SUBTOPICS.get(topic, SUBTOPICS)), 3)
     api_key = os.getenv("API_KEY", "").strip()
     if difficulty not in DIFFICULTY_LEVELS:
         difficulty = "medio"
+    if topic == MATH_TOPIC:
+        return generate_math_questions(count, difficulty), "calculo"
     if not api_key:
         return fallback_questions(topic, count, subtopics, difficulty), "offline"
 
@@ -670,10 +762,15 @@ def _render_hook_base(hook_text, topic, difficulty="medio"):
     draw.rounded_rectangle((82, 82, 998, 88), radius=3, fill=(54, 25, 83))
 
     badge_font = get_font(24)
-    badge_text = f"RETO · {topic.upper()} · {DIFFICULTY_LEVELS[difficulty].upper()}"
+    badge_text = f"RETO · {topic.upper()}"
+    if difficulty is not None:
+        badge_text += f" · {DIFFICULTY_LEVELS[difficulty].upper()}"
     badge_width = draw.textbbox((0, 0), badge_text, font=badge_font)[2] + 60
     draw.rounded_rectangle((540 - badge_width // 2, 190, 540 + badge_width // 2, 258), radius=34, fill=(41, 12, 74), outline=(215, 79, 255), width=3)
-    draw.text((540 - (draw.textbbox((0, 0), badge_text, font=badge_font)[2]) // 2, 214), badge_text, font=badge_font, fill=(236, 206, 255))
+    badge_bounds = draw.textbbox((0, 0), badge_text, font=badge_font)
+    badge_x = 540 - (badge_bounds[2] + badge_bounds[0]) / 2
+    badge_y = 224 - (badge_bounds[3] + badge_bounds[1]) / 2
+    draw.text((badge_x, badge_y), badge_text, font=badge_font, fill=(236, 206, 255))
 
     draw.rounded_rectangle((72, 390, 1008, 1260), radius=54, fill=(9, 5, 27), outline=(118, 45, 168), width=4)
     draw.rounded_rectangle((92, 410, 988, 1240), radius=44, fill=(18, 7, 42), outline=(72, 28, 104), width=2)
@@ -767,13 +864,17 @@ def render_hook_card(hook_text, topic="Mezcla general", animation_progress=1.0, 
     return image
 
 
-def render_question_card(question, index, total, countdown=None, answer_reveal=False, question_image=None):
+SUBSCRIBE_CUE = "Si te gusta este contenido, dale like y suscríbete."
+
+
+def render_question_card(question, index, total, countdown=None, answer_reveal=False, question_image=None, subscribe_prompt=False, option_images=None):
     image = make_background(index).copy()
     draw = ImageDraw.Draw(image)
     question_topic = str(question.get("topic", "Mezcla general"))
     difficulty = question_difficulty(question)
-    difficulty_label = DIFFICULTY_LEVELS[difficulty].upper()
-    draw.text((82, 92), f"CULTURA GENERAL  /  {difficulty_label}", font=get_font(25), fill=(203, 127, 255))
+    difficulty_label = "CATÁLOGO VISUAL" if question.get("type") in VISUAL_STYLES and question.get("type") != "banderas" else DIFFICULTY_LEVELS[difficulty].upper()
+    category_label = "MATEMÁTICAS" if question_topic == MATH_TOPIC else "CULTURA GENERAL"
+    draw.text((82, 92), f"{category_label}  /  {difficulty_label}", font=get_font(25), fill=(203, 127, 255))
     topic_font = get_font(22)
     topic_label = question_topic.upper()
     topic_width = draw.textbbox((0, 0), topic_label, font=topic_font)[2] + 44
@@ -795,12 +896,15 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
     question_y = 285
     question_height = 315
     if question_image is not None:
-        photo = ImageOps.fit(question_image, (916, 180), method=Image.Resampling.LANCZOS)
-        image.paste(photo, (82, 270))
-        draw.rectangle((82, 425, 998, 450), fill=(15, 15, 25))
-        draw.text((94, 427), "IMAGEN: WIKIMEDIA COMMONS · DOMINIO PÚBLICO / CC0", font=get_font(17), fill=(245, 245, 245))
-        question_y = 470
-        question_height = 165
+        if question.get("type") in VISUAL_STYLES:
+            photo = ImageOps.contain(question_image, (916, 250), method=Image.Resampling.LANCZOS)
+            image.paste(photo, (540 - photo.width // 2, 255 + (250 - photo.height) // 2))
+            question_y = 520
+        else:
+            photo = ImageOps.fit(question_image, (916, 210), method=Image.Resampling.LANCZOS)
+            image.paste(photo, (82, 250))
+            question_y = 475
+        question_height = 635 - question_y
     question_font, question_lines, question_line_height = fit_video_text(
         draw, question["question"], 900, question_height, 58, line_gap=18
     )
@@ -810,10 +914,10 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
         draw.text((line_x, question_y - bounds[1]), line, font=question_font, fill=(246, 249, 246))
         question_y += question_line_height + 18
 
-    card_width, card_height, gap_y = 916, 168, 22
-    start_x, start_y = 82, 655
+    card_width, card_height, gap_y = 916, 196, 26
+    start_x, start_y = 82, 660
     option_colors = ((81, 185, 225), (243, 158, 95), (218, 112, 165), (144, 196, 118))
-    for option_index, letter in enumerate(LETTERS):
+    for option_index, (letter, option_text) in enumerate(question["options"].items()):
         x = start_x
         y = start_y + option_index * (card_height + gap_y)
         is_correct = answer_reveal and letter == question["answer"]
@@ -826,33 +930,47 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
         draw.rounded_rectangle((x, y, x + card_width, y + card_height), radius=18, fill=fill, outline=outline, width=2)
         draw.rounded_rectangle((x + 2, y + 18, x + 8, y + card_height - 18), radius=3, fill=(105, 235, 159) if is_correct else (option_color if not is_wrong else (92, 70, 105)))
         letter_fill = (31, 130, 88) if is_correct else (tuple(channel // 4 for channel in option_color) if not is_wrong else (36, 28, 45))
-        draw.rounded_rectangle((x + 25, y + 45, x + 99, y + 119), radius=13, fill=letter_fill)
+        letter_top = y + (card_height - 74) // 2
+        draw.rounded_rectangle((x + 25, letter_top, x + 99, letter_top + 74), radius=13, fill=letter_fill)
         letter_font = get_font(38)
         letter_bounds = draw.textbbox((0, 0), letter, font=letter_font)
         letter_x = x + 62 - (letter_bounds[2] + letter_bounds[0]) / 2
-        letter_y = y + 82 - (letter_bounds[3] + letter_bounds[1]) / 2
+        letter_y = letter_top + 37 - (letter_bounds[3] + letter_bounds[1]) / 2
         draw.text((letter_x, letter_y), letter, font=letter_font, fill=(245, 255, 249) if is_correct else (option_color if not is_wrong else (150, 130, 163)))
         if is_correct:
             status_width = 170
-            draw.rounded_rectangle((x + card_width - status_width - 26, y + 14, x + card_width - 26, y + 54), radius=20, fill=(52, 183, 118))
-            draw.text((x + card_width - status_width - 2, y + 21), "CORRECTA", font=get_font(20), fill=(242, 255, 248))
-        option_text = question["options"][letter]
+            status_left = x + card_width - status_width - 26
+            draw.rounded_rectangle((status_left, y + 14, status_left + status_width, y + 54), radius=20, fill=(52, 183, 118))
+            status_font = get_font(20)
+            status_bounds = draw.textbbox((0, 0), "CORRECTA", font=status_font)
+            draw.text(
+                (status_left + (status_width - (status_bounds[2] - status_bounds[0])) / 2 - status_bounds[0],
+                 y + 34 - (status_bounds[3] + status_bounds[1]) / 2),
+                "CORRECTA", font=status_font, fill=(242, 255, 248),
+            )
+        if option_images:
+            photo = ImageOps.contain(option_images[letter], (215, 164), method=Image.Resampling.LANCZOS)
+            image.paste(photo, (x + 130 + (215 - photo.width) // 2, y + 16 + (164 - photo.height) // 2))
+            option_text = option_text if answer_reveal else f"Opción {letter}"
+            text_x = x + 370
+        else:
+            text_x = x + 130
         option_font, option_lines, option_line_height = fit_video_text(
-            draw, option_text, card_width - 340, card_height - 40, 35, line_gap=7
+            draw, option_text, card_width - (580 if option_images else 340), card_height - 40, 35, line_gap=7
         )
         text_height = len(option_lines) * option_line_height + (len(option_lines) - 1) * 7
         line_y = y + (card_height - text_height) / 2
         for line in option_lines:
             bounds = draw.textbbox((0, 0), line, font=option_font)
-            draw.text((x + 130 - bounds[0], line_y - bounds[1]), line, font=option_font, fill=(248, 255, 251) if is_correct else ((225, 218, 235) if not is_wrong else (132, 119, 145)))
+            draw.text((text_x - bounds[0], line_y - bounds[1]), line, font=option_font, fill=(248, 255, 251) if is_correct else ((225, 218, 235) if not is_wrong else (132, 119, 145)))
             line_y += option_line_height + 7
 
     if countdown is not None:
-        draw.text((82, 1550), "TIEMPO PARA PENSAR", font=get_font(24), fill=(204, 139, 255))
+        draw.text((82, 1560), "TIEMPO PARA PENSAR", font=get_font(24), fill=(204, 139, 255))
         number = str(countdown)
         number_font = get_font(92)
         number_bounds = draw.textbbox((0, 0), number, font=number_font)
-        draw.text((540 - (number_bounds[2] - number_bounds[0]) / 2, 1588), number, font=number_font, fill=(246, 249, 246))
+        draw.text((540 - (number_bounds[2] - number_bounds[0]) / 2, 1598), number, font=number_font, fill=(246, 249, 246))
         draw.rounded_rectangle((140, 1800, 940, 1820), radius=10, fill=(48, 24, 72))
         elapsed = 5 - countdown
         if elapsed:
@@ -860,10 +978,21 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
                 (140, 1800, 140 + int(800 * elapsed / 5), 1820), radius=10, fill=(198, 68, 255)
             )
     elif answer_reveal:
-        label = f"RESPUESTA: {question['answer']}"
+        label = f"RESPUESTA CORRECTA: {question['answer']}"
         label_font = get_font(34)
-        label_width = draw.textbbox((0, 0), label, font=label_font)[2]
-        draw.text(((1080 - label_width) / 2, 1545), label, font=label_font, fill=(135, 245, 177))
+        label_bounds = draw.textbbox((0, 0), label, font=label_font)
+        label_width = label_bounds[2] - label_bounds[0] + 64
+        label_left = (1080 - label_width) / 2
+        draw.rounded_rectangle((label_left, 1580, label_left + label_width, 1644), radius=32, fill=(22, 78, 58), outline=(105, 235, 159), width=2)
+        draw.text((540 - (label_bounds[2] + label_bounds[0]) / 2, 1612 - (label_bounds[3] + label_bounds[1]) / 2), label, font=label_font, fill=(160, 250, 196))
+        if subscribe_prompt:
+            cue = "DALE LIKE Y SUSCRÍBETE"
+            cue_font = get_font(30)
+            cue_bounds = draw.textbbox((0, 0), cue, font=cue_font)
+            cue_width = cue_bounds[2] - cue_bounds[0] + 64
+            cue_left = (1080 - cue_width) / 2
+            draw.rounded_rectangle((cue_left, 1676, cue_left + cue_width, 1740), radius=32, fill=(41, 12, 74), outline=(215, 79, 255), width=2)
+            draw.text((540 - (cue_bounds[2] + cue_bounds[0]) / 2, 1708 - (cue_bounds[3] + cue_bounds[1]) / 2), cue, font=cue_font, fill=(236, 206, 255))
 
     return image
 
@@ -1079,17 +1208,99 @@ def encode_countdown_scene(question_image, output_path, tick_path, audio_path=No
             temporary_background_path.unlink(missing_ok=True)
 
 
-def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, answer_history=None, difficulty="medio"):
+QUIZ_STYLES = ("clasico", "general", "imagenes", "fotos", "lugares", "animales", "banderas", "verdadero")
+VISUAL_STYLES = ("fotos", "lugares", "animales", "banderas")
+STYLE_TOPICS = {"general": "Mezcla general", "lugares": "Geografía", "banderas": "Geografía", "animales": "Biología", "fotos": "Biología"}
+
+
+def questions_for_style(style, topic, count, difficulty="medio", subtopics=None, random_seed=None, answer_history=None):
+    topic = STYLE_TOPICS.get(style, topic)
+    if style in VISUAL_STYLES:
+        return build_visual_quiz(style, count, difficulty), "catalogo"
+    questions, source = generate_questions(
+        topic, count, subtopics=subtopics, random_seed=random_seed,
+        answer_history=answer_history, difficulty=difficulty,
+    )
+    if style == "verdadero":
+        converted = []
+        for question in questions:
+            correct = question["options"][question["answer"]]
+            present_correct = random.choice((True, False))
+            proposed = correct if present_correct else random.choice([
+                value for letter, value in question["options"].items()
+                if letter != question["answer"] and value != correct
+            ])
+            converted.append({
+                **question,
+                "question": f"¿La respuesta a «{question['question']}» es «{proposed}»?",
+                "options": {"A": "Verdadero", "B": "Falso"},
+                "answer": "A" if present_correct else "B",
+                "explanation": f"La respuesta correcta es: {correct}.",
+                "type": "verdadero",
+            })
+        questions = converted
+    return questions, source
+
+
+@lru_cache(maxsize=128)
+def load_video_image(url):
+    try:
+        if urlparse(url).scheme != "https" or urlparse(url).hostname not in {"upload.wikimedia.org", "thumb.wikimedia.org"}:
+            return None
+        image_request = Request(url, headers={"User-Agent": "QuizLab/1.0 (educational quiz video)"})
+        with urlopen(image_request, timeout=5) as response:
+            image_data = response.read(5_000_001)
+        if len(image_data) > 5_000_000:
+            return None
+        with Image.open(BytesIO(image_data)) as image:
+            image.load()
+            return image.convert("RGB")
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError):
+        return None
+
+
+def video_image_from_metadata(metadata):
+    if not metadata or not metadata.get("license", "").casefold().startswith(("public domain", "cc0")):
+        return None
+    return load_video_image(metadata.get("url", ""))
+
+
+def prepare_video_visuals(question, style):
+    question = dict(question)
+    question_image = None
+    option_images = None
+    if style in VISUAL_STYLES:
+        if style in ("fotos", "banderas") and question.get("option_images"):
+            option_images = {
+                letter: video_image_from_metadata(question["option_images"][letter])
+                for letter in question["options"]
+            }
+            if not all(option_images.values()):
+                option_images = None
+                if style == "banderas":
+                    question["question"] = f"¿A qué país pertenece la bandera descrita? {question.get('fallback', '')}".strip()
+        elif style != "fotos":
+            question_image = video_image_from_metadata(question.get("image"))
+        if not question_image and not option_images:
+            prompt = {
+                "fotos": "¿Qué animal describe esta pista?",
+                "animales": "¿Qué animal describe esta pista?",
+                "lugares": "¿Qué lugar describe esta pista?",
+                "banderas": "¿A qué país pertenece la bandera descrita?",
+            }[style]
+            question["question"] = f"{prompt} {question['fallback']}"
+    elif style == "imagenes":
+        question_image = video_image_from_metadata(question.get("image"))
+    return question, question_image, option_images
+
+
+def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, answer_history=None, difficulty="medio", style="clasico"):
     try:
         update_job(job_id, status="processing", progress=4, message="Generando preguntas...")
-        questions, source = generate_questions(
-            topic,
-            count,
-            subtopics=subtopics,
-            random_seed=random_seed,
-            answer_history=answer_history,
-            difficulty=difficulty,
-        )
+        topic = STYLE_TOPICS.get(style, topic)
+        questions, source = questions_for_style(style, topic, count, difficulty, subtopics, random_seed, answer_history)
+        if style == "imagenes":
+            questions = add_relevant_images(questions)
         update_job(job_id, source=source, progress=12, message="Preparando locución en español...")
         final_path = VIDEO_DIR / f"{job_id}.mp4"
         segments = []
@@ -1097,36 +1308,44 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
             work_dir = Path(temporary_directory)
             countdown_ticks = work_dir / "countdown_ticks.wav"
             answer_chime = work_dir / "answer_chime.wav"
-            hook_text = make_hook_text(topic, count, difficulty)
+            hook_text = make_hook_text(topic, count, difficulty, style)
+            hook_difficulty = None if style in VISUAL_STYLES and style != "banderas" else difficulty
             hook_image = work_dir / "hook.png"
             hook_audio = work_dir / "hook.mp3"
             hook_segment = work_dir / "hook.mp4"
-            render_hook_card(hook_text, topic, 1.0, difficulty).save(hook_image)
+            render_hook_card(hook_text, topic, 1.0, hook_difficulty).save(hook_image)
             asyncio.run(synthesize(hook_text, hook_audio, voice))
-            encode_hook_scene(hook_text, topic, hook_segment, hook_audio, difficulty)
+            encode_hook_scene(hook_text, topic, hook_segment, hook_audio, hook_difficulty)
             segments = [hook_segment]
             create_countdown_ticks(countdown_ticks)
             create_answer_chime(answer_chime)
             for index, question in enumerate(questions):
                 answer_text = question["options"].get(question["answer"])
-                question_image = find_question_image(question["question"], answer_text)
+                question, question_image, option_images = prepare_video_visuals(question, style)
+                if style in ("clasico", "general", "verdadero") and topic != MATH_TOPIC:
+                    question_image = find_question_image(question["question"], answer_text)
                 fixed_five_question_video = count == 5
                 question_text = question["question"] if fixed_five_question_video else f"Pregunta {index + 1}. {question['question']}"
                 if not fixed_five_question_video:
                     question_text += " " + " ".join(
-                        f"Opción {letter}: {question['options'][letter]}." for letter in LETTERS
+                        f"Opción {letter}: {text}." for letter, text in question["options"].items()
+                        if not option_images
                     )
                 answer_text = f"Correcta: {question['answer']}, {question['options'][question['answer']]}!"
+                show_subscribe = index == 1 and count >= 3
+                if show_subscribe:
+                    answer_text = f"{answer_text} {SUBSCRIBE_CUE}"
                 question_audio = work_dir / f"question_{index:02d}.mp3"
                 answer_audio = work_dir / f"answer_{index:02d}.mp3"
                 asyncio.run(
                     synthesize_question_pair(question_text, question_audio, answer_text, answer_audio, voice)
                 )
                 question_audio_duration = audio_duration(question_audio)
-                if not fixed_five_question_video:
+                use_countdown_voice = fixed_five_question_video and (style == "clasico" or question_audio_duration <= 5)
+                if not use_countdown_voice:
                     question_duration = max(question_audio_duration + 0.15, 2.0)
                     question_frame_path = work_dir / f"question_{index:02d}.png"
-                    render_question_card(question, index, count, question_image=question_image).save(question_frame_path)
+                    render_question_card(question, index, count, question_image=question_image, option_images=option_images).save(question_frame_path)
                     question_segment = work_dir / f"question_{index:02d}.mp4"
                     encode_audio_scene(question_frame_path, question_audio, question_segment, question_duration)
                     segments.append(question_segment)
@@ -1134,23 +1353,28 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
                 countdown_segment = work_dir / f"countdown_{index:02d}.mp4"
                 question_tempo = 1.0
                 encode_countdown_scene(
-                    render_question_card(question, index, count, question_image=question_image),
+                    render_question_card(question, index, count, question_image=question_image, option_images=option_images),
                     countdown_segment,
                     tick_path=countdown_ticks,
-                    audio_path=question_audio if fixed_five_question_video else None,
+                    audio_path=question_audio if use_countdown_voice else None,
                     audio_tempo=question_tempo,
                 )
                 segments.append(countdown_segment)
 
                 answer_image = work_dir / f"reveal_{index:02d}.png"
-                render_question_card(question, index, count, answer_reveal=True, question_image=question_image).save(answer_image)
+                render_question_card(
+                    question, index, count, answer_reveal=True, question_image=question_image, subscribe_prompt=show_subscribe, option_images=option_images
+                ).save(answer_image)
                 answer_segment = work_dir / f"answer_{index:02d}.mp4"
                 answer_tempo = 1.0
+                answer_duration = 3.5
+                if show_subscribe:
+                    answer_duration = max(7.0, audio_duration(answer_audio) + 0.25)
                 encode_audio_scene(
                     answer_image,
                     answer_audio,
                     answer_segment,
-                    3.5,
+                    answer_duration,
                     tempo=answer_tempo,
                     sound_effect_path=answer_chime,
                 )
@@ -1187,7 +1411,7 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", long_topics=TOPICS)
 
 
 @app.post("/api/quiz")
@@ -1198,35 +1422,15 @@ def create_interactive_quiz():
     topic = data.get("topic", "Mezcla general")
     count = data.get("count", 5)
     style = data.get("style", "clasico")
-    styles = ("clasico", "general", "imagenes", "fotos", "lugares", "animales", "banderas", "verdadero")
-    if not isinstance(topic, str) or topic not in TOPICS or type(count) is not int or count not in (3, 5, 10) or style not in styles:
+    difficulty = str(data.get("difficulty", "medio")).strip().casefold()
+    if difficulty not in DIFFICULTY_LEVELS:
+        difficulty = "medio"
+    if not isinstance(topic, str) or topic not in TOPICS or type(count) is not int or count not in (3, 5, 10) or style not in QUIZ_STYLES:
         return jsonify(error="Selecciona un tema y una cantidad válidos."), 400
     try:
-        if style in ("lugares", "animales", "banderas", "fotos"):
-            questions = build_visual_quiz(style, count)
-            source = "catalogo"
-        else:
-            effective_topic = "Mezcla general" if style == "general" else topic
-            questions, source = generate_questions(effective_topic, count)
-            if style == "verdadero":
-                converted = []
-                for question in questions:
-                    correct = question["options"][question["answer"]]
-                    present_correct = random.choice((True, False))
-                    proposed = correct if present_correct else random.choice([
-                        value for letter, value in question["options"].items() if letter != question["answer"] and value != correct
-                    ])
-                    converted.append({
-                        **question,
-                        "question": f"¿La respuesta a «{question['question']}» es «{proposed}»?",
-                        "options": {"A": "Verdadero", "B": "Falso"},
-                        "answer": "A" if present_correct else "B",
-                        "explanation": f"La respuesta correcta es: {correct}.",
-                        "type": "verdadero",
-                    })
-                questions = converted
-            if style in ("clasico", "general", "imagenes", "verdadero"):
-                questions = add_relevant_images(questions)
+        questions, source = questions_for_style(style, topic, count, difficulty)
+        if style not in VISUAL_STYLES:
+            questions = add_relevant_images(questions)
     except (ValueError, OSError) as error:
         app.logger.exception("No se pudo crear el quiz interactivo")
         return jsonify(error=str(error)), 500
@@ -1242,6 +1446,7 @@ def start_generation():
         return jsonify(error="El número de preguntas no es válido."), 400
     topic = str(data.get("topic", "Mezcla general"))
     voice = str(data.get("voice", "es-ES-ElviraNeural"))
+    style = data.get("style", "clasico")
     difficulty = str(data.get("difficulty", "medio")).strip().casefold()
     random_seed = str(data.get("random_seed", uuid.uuid4().hex[:12])).strip()[:80]
     answer_history = data.get("answer_history", [])
@@ -1252,6 +1457,8 @@ def start_generation():
         return jsonify(error="Elige 3, 5 o 10 preguntas."), 400
     if topic not in TOPICS:
         return jsonify(error="El tema seleccionado no es válido."), 400
+    if style not in QUIZ_STYLES:
+        return jsonify(error="El tipo de quiz seleccionado no es válido."), 400
     if difficulty not in DIFFICULTY_LEVELS:
         return jsonify(error="La dificultad seleccionada no es válida."), 400
     if voice not in ("es-ES-ElviraNeural", "es-ES-AlvaroNeural"):
@@ -1259,14 +1466,37 @@ def start_generation():
     job_id = uuid.uuid4().hex
     with JOBS_LOCK:
         JOBS[job_id] = {"status": "queued", "progress": 0, "message": "En cola...", "video_url": None}
-    subtopics = random.sample(list(TOPIC_SUBTOPICS.get(topic, SUBTOPICS)), 3)
+    effective_topic = STYLE_TOPICS.get(style, topic)
+    subtopics = random.sample(list(TOPIC_SUBTOPICS.get(effective_topic, SUBTOPICS)), 3)
     thread = threading.Thread(
         target=build_video,
-        args=(job_id, topic, count, voice, subtopics, random_seed, answer_history, difficulty),
+        args=(job_id, effective_topic, count, voice, subtopics, random_seed, answer_history, difficulty, style),
         daemon=True,
     )
     thread.start()
     return jsonify(job_id=job_id), 202
+
+
+@app.post("/api/generate-long")
+def start_long_generation():
+    from long_video import LONG_QUESTION_COUNT, build_long_video
+
+    data = request.get_json(silent=True) or {}
+    topic = str(data.get("topic", "Geografía"))
+    voice = str(data.get("voice", "es-ES-ElviraNeural"))
+    difficulty = str(data.get("difficulty", "medio")).strip().casefold()
+    if topic not in TOPICS:
+        return jsonify(error="El tema seleccionado no es válido."), 400
+    if difficulty not in DIFFICULTY_LEVELS:
+        return jsonify(error="La dificultad seleccionada no es válida."), 400
+    if voice not in ("es-ES-ElviraNeural", "es-ES-AlvaroNeural"):
+        return jsonify(error="La voz seleccionada no es válida."), 400
+    job_id = uuid.uuid4().hex
+    with JOBS_LOCK:
+        JOBS[job_id] = {"status": "queued", "progress": 0, "message": "En cola...", "video_url": None}
+    thread = threading.Thread(target=build_long_video, args=(job_id, difficulty, voice, topic), daemon=True)
+    thread.start()
+    return jsonify(job_id=job_id, count=LONG_QUESTION_COUNT), 202
 
 
 @app.get("/api/status/<job_id>")
