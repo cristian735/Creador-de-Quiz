@@ -1,6 +1,7 @@
 import html
 import json
 import random
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
@@ -165,7 +166,24 @@ def mediawiki_request(host, params):
         return json.load(response)
 
 
+LOCAL_IMAGES = json.loads((Path(__file__).parent / "data" / "visuals.json").read_text(encoding="utf-8"))
+LOCAL_URLS = frozenset(record["url"] for record in LOCAL_IMAGES.values())
+
+
 def resolve_images(page_titles=(), file_titles=()):
+    pages = {name.casefold(): name for name in page_titles if name in LOCAL_IMAGES}
+    images = {name.replace("_", " ").casefold(): LOCAL_IMAGES[name]
+              for name in (*page_titles, *file_titles) if name in LOCAL_IMAGES}
+    missing_pages = [name for name in page_titles if name not in LOCAL_IMAGES]
+    missing_files = [name for name in file_titles if name not in LOCAL_IMAGES]
+    if missing_pages or missing_files:
+        remote_pages, remote_images = _remote_images(missing_pages, missing_files)
+        pages.update(remote_pages)
+        images.update(remote_images)
+    return pages, images
+
+
+def _remote_images(page_titles, file_titles):
     pages_to_files = {}
     files = set(file_titles)
     try:
@@ -354,3 +372,71 @@ def build_visual_quiz(style, count, difficulty="medio"):
                 item_data.update({"question": "¿Qué animal describe esta pista?", "image": None})
         questions.append(item_data)
     return questions
+
+
+# Datos vinculados al sujeto de la fotografía, sin depender de palabras clave.
+LANDMARKS = {
+    "Torre Eiffel": ("Francia", "¿Para qué evento se construyó esta torre?", "Exposición Universal de 1889|Juegos de 1924|Mundial de 1998|Revolución de 1789"),
+    "Coliseo": ("Italia", "¿Quién inauguró este anfiteatro?", "Tito|Julio César|Nerón|Augusto"),
+    "Machu Picchu": ("Perú", "¿Qué civilización construyó esta ciudadela?", "Inca|Maya|Mexica|Olmeca"),
+    "Taj Mahal": ("India", "¿Qué función original tuvo este edificio?", "Mausoleo|Fortaleza|Biblioteca|Teatro"),
+    "Gran Muralla China": ("China", "¿Qué dinastía construyó gran parte del muro que se conserva?", "Ming|Tudor|Borbón|Romanov"),
+    "Estatua de la Libertad": ("Estados Unidos", "¿Qué país regaló esta estatua?", "Francia|Italia|España|Alemania"),
+    "Sagrada Familia": ("España", "¿Qué arquitecto dio a este templo su diseño más conocido?", "Gaudí|Calatrava|Foster|Gehry"),
+    "Ópera de Sídney": ("Australia", "¿En qué década se inauguró este edificio?", "1970|1930|1950|1990"),
+    "Cristo Redentor": ("Brasil", "¿En qué siglo se inauguró este monumento?", "XX|XVIII|XIX|XXI"),
+    "Stonehenge": ("Reino Unido", "¿En qué etapa empezó a construirse este monumento?", "Neolítico|Edad Media|Renacimiento|Imperio romano"),
+}
+
+ANIMAL_FACTS = {
+    "Guepardo": ("¿Qué habilidad destaca en este felino?", "Velocidad en tierra|Vuelo|Ecolocalización|Respiración branquial"),
+    "Panda gigante": ("¿Qué planta domina su dieta?", "Bambú|Eucalipto|Pino|Trigo"),
+    "Ajolote": ("¿A qué grupo pertenece este animal?", "Anfibios|Peces|Reptiles|Moluscos"),
+    "Elefante africano": ("¿Qué dientes forman sus colmillos?", "Incisivos|Caninos|Molares|Premolares"),
+    "Jirafa": ("¿Cuántas vértebras cervicales tiene normalmente?", "7|12|18|24"),
+    "León": ("¿Cómo se clasifica por su alimentación?", "Carnívoro|Herbívoro|Frugívoro|Nectarívoro"),
+    "Oso polar": ("¿De qué color es su piel bajo el pelaje?", "Negra|Blanca|Rosa|Amarilla"),
+    "Koala": ("¿Qué hojas son la base de su alimentación?", "Eucalipto|Bambú|Olivo|Roble"),
+    "Tigre": ("¿Qué ventaja le dan sus rayas al cazar?", "Camuflaje|Mayor velocidad|Mejor oído|Visión nocturna"),
+    "Pingüino emperador": ("¿Quién incuba el huevo de esta especie?", "El macho|La hembra|Ambos por turnos|Otra especie"),
+}
+
+
+def illustrated_questions(topic, count, difficulty):
+    subjects = ("Historia", "Geografía", "Biología", "Lengua", "Matemáticas")
+    if topic == "Mezcla general":
+        pool = [q for subject in subjects for q in illustrated_questions(subject, count, difficulty)]
+        random.shuffle(pool)
+        return list({q["image"]["url"]: q for q in pool}.values())[:count]
+
+    entities = PLACES if topic in ("Historia", "Geografía") else ANIMALS
+    result = []
+    numbers = random.sample(range(3, {"facil": 13, "medio": 24, "dificil": 52}[difficulty]), count)
+    for number, (name, page, _) in zip(numbers, random.sample(entities, count)):
+        if topic == "Geografía":
+            prompt = "¿En qué país se encuentra este monumento?"
+            country = LANDMARKS[name][0]
+            options = [country, *random.sample([c for c, _, _ in LANDMARKS.values() if c != country], 3)]
+        elif topic in ("Historia", "Biología"):
+            prompt, choices = LANDMARKS[name][1:] if topic == "Historia" else ANIMAL_FACTS[name]
+            options = choices.split("|")
+        elif topic == "Lengua":
+            word = name.lower().split()[0]
+            prompt = f"¿Cuántas sílabas tiene «{word}»?"
+            syllables = {"guepardo": 3, "panda": 2, "ajolote": 4, "elefante": 4, "jirafa": 3,
+                         "león": 2, "oso": 2, "koala": 3, "tigre": 2, "pingüino": 3}
+            answer = str(syllables[word])
+            options = [answer, *[n for n in "1234" if n != answer]]
+        else:
+            legs = 2 if name == "Pingüino emperador" else 4
+            prompt = f"¿Cuántas patas suman {number} ejemplares de esta especie?"
+            options = [str(number * legs + delta) for delta in (0, -2, 2, 4)]
+        correct = options[0]
+        random.shuffle(options)
+        result.append({
+            "topic": topic, "difficulty": difficulty, "type": "imagenes",
+            "question": prompt, "options": dict(zip("ABCD", options)),
+            "answer": "ABCD"[options.index(correct)],
+            "image": LOCAL_IMAGES[page], "image_subject": name,
+        })
+    return result

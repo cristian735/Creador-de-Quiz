@@ -22,7 +22,7 @@ import imageio_ffmpeg
 from flask import Flask, jsonify, render_template, request, send_from_directory
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-from quiz_content import add_relevant_images, build_visual_quiz
+from quiz_content import LOCAL_URLS, add_relevant_images, build_visual_quiz, illustrated_questions
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -896,7 +896,7 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
     question_y = 285
     question_height = 315
     if question_image is not None:
-        if question.get("type") in VISUAL_STYLES:
+        if question.get("type") in VISUAL_STYLES or question.get("type") == "imagenes":
             photo = ImageOps.contain(question_image, (916, 250), method=Image.Resampling.LANCZOS)
             image.paste(photo, (540 - photo.width // 2, 255 + (250 - photo.height) // 2))
             question_y = 520
@@ -1215,6 +1215,8 @@ STYLE_TOPICS = {"general": "Mezcla general", "lugares": "Geografía", "banderas"
 
 def questions_for_style(style, topic, count, difficulty="medio", subtopics=None, random_seed=None, answer_history=None):
     topic = STYLE_TOPICS.get(style, topic)
+    if style == "imagenes":
+        return illustrated_questions(topic, count, difficulty), "catalogo"
     if style in VISUAL_STYLES:
         return build_visual_quiz(style, count, difficulty), "catalogo"
     questions, source = generate_questions(
@@ -1242,9 +1244,17 @@ def questions_for_style(style, topic, count, difficulty="medio", subtopics=None,
     return questions, source
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=16)
 def load_video_image(url):
     try:
+        if url in LOCAL_URLS:
+            with Image.open(BASE_DIR / url.lstrip("/")) as image:
+                if "transparency" in image.info or "A" in image.getbands():
+                    rgba = image.convert("RGBA")
+                    background = Image.new("RGB", image.size, (19, 10, 37))
+                    background.paste(rgba, mask=rgba.getchannel("A"))
+                    return background
+                return image.convert("RGB")
         if urlparse(url).scheme != "https" or urlparse(url).hostname not in {"upload.wikimedia.org", "thumb.wikimedia.org"}:
             return None
         image_request = Request(url, headers={"User-Agent": "QuizLab/1.0 (educational quiz video)"})
@@ -1299,8 +1309,6 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
         update_job(job_id, status="processing", progress=4, message="Generando preguntas...")
         topic = STYLE_TOPICS.get(style, topic)
         questions, source = questions_for_style(style, topic, count, difficulty, subtopics, random_seed, answer_history)
-        if style == "imagenes":
-            questions = add_relevant_images(questions)
         update_job(job_id, source=source, progress=12, message="Preparando locución en español...")
         final_path = VIDEO_DIR / f"{job_id}.mp4"
         segments = []
@@ -1429,7 +1437,7 @@ def create_interactive_quiz():
         return jsonify(error="Selecciona un tema y una cantidad válidos."), 400
     try:
         questions, source = questions_for_style(style, topic, count, difficulty)
-        if style not in VISUAL_STYLES:
+        if style not in VISUAL_STYLES and style != "imagenes":
             questions = add_relevant_images(questions)
     except (ValueError, OSError) as error:
         app.logger.exception("No se pudo crear el quiz interactivo")

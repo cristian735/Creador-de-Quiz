@@ -12,7 +12,7 @@ El generador incluye tres niveles: **Fácil para 3º ESO**, **Medio para 4º ESO
 
 **Vídeo largo** genera un MP4 horizontal de 1920 × 1080 con 50 preguntas de Historia, Geografía, Biología, Lengua o Matemáticas. Mezcla general incluye 10 por materia. Se usan bancos locales y cálculo generado, sin clave de OpenAI. El gancho anuncia la dificultad y la materia en 6 segundos. Cada pregunta tiene 5 segundos para pensar y 3 de respuesta. Tras las preguntas 15, 30 y 45 se añade una pausa para pedir el like y la suscripción.
 
-En **Crear vídeo** se puede elegir entre los mismos ocho tipos que en el juego, incluidos verdadero o falso y los formatos visuales. Los catálogos de fotografías, lugares y animales son fijos y no varían con la dificultad. Banderas sí cambia: el nivel fácil muestra banderas conocidas como pregunta, el medio mezcla preguntas y respuestas, y el difícil usa banderas parecidas como opciones. Si no se pueden usar las imágenes de dominio público o CC0, el vídeo muestra una pista de texto.
+En **Crear vídeo** se puede elegir entre los mismos ocho tipos que en el juego, incluidos verdadero o falso y los formatos visuales. Los catálogos de fotografías, lugares y animales son fijos y no varían con la dificultad. Banderas sí cambia: el nivel fácil muestra banderas conocidas como pregunta, el medio mezcla preguntas y respuestas, y el difícil usa banderas parecidas como opciones. Los formatos visuales cargan 20 fotos y 85 banderas de dominio público o CC0 desde `static/quiz/`. Las fuentes, autores y licencias están en `data/visuals.json`. Preguntas con imágenes usa un banco local por asignatura vinculado a las fotos. En los modos de identificación solo se usa la pista si el archivo no se puede cargar.
 
 ## Estructura
 

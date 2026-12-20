@@ -1,0 +1,737 @@
+{
+  "Flag of Spain.svg": {
+    "url": "/static/quiz/flag-0.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg",
+    "author": "RelShot 263 ,  Echando una mano ; earlier version was Pedro A. Gracia Fajardo, escudo de  Manual de Imagen Institucional de la Administración General del Estado",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg"
+  },
+  "Flag of France.svg": {
+    "url": "/static/quiz/flag-1.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg",
+    "author": "Original:   Unknown   Vector:    SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_France.svg"
+  },
+  "Flag of Italy.svg": {
+    "url": "/static/quiz/flag-2.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg",
+    "author": "See below.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg"
+  },
+  "Flag of Germany.svg": {
+    "url": "/static/quiz/flag-3.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg",
+    "author": "User:SKopp ,  User:Madden , and other users",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg"
+  },
+  "Flag of the United Kingdom.svg": {
+    "url": "/static/quiz/flag-4.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg",
+    "author": "Original:   Acts of Union 1800   Vector:    Yaddah",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg"
+  },
+  "Flag of the United States.svg": {
+    "url": "/static/quiz/flag-5.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+    "author": "Uploaded by  Dbenbenn ; edited by users such as  Zscout370 ,  Jacobolus ,  Indolences , and  Technion .",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg"
+  },
+  "Flag of Japan.svg": {
+    "url": "/static/quiz/flag-6.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg",
+    "author": "Various",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg"
+  },
+  "Flag of the People's Republic of China.svg": {
+    "url": "/static/quiz/flag-7.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg",
+    "author": "Zeng Liansong",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg"
+  },
+  "Flag of Brazil.svg": {
+    "url": "/static/quiz/flag-8.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg",
+    "author": "Raimundo Teixeira Mendes",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg"
+  },
+  "Flag of Mexico.svg": {
+    "url": "/static/quiz/flag-9.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg",
+    "author": "Omar Alejandro Covarrubias Neri , 9 April 2006.  Based on the 1968 arms by Francisco Eppens Helguera and Juan Manuel Gabino Villascán.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg"
+  },
+  "Flag of Argentina.svg": {
+    "url": "/static/quiz/flag-10.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg",
+    "author": "Manuel Belgrano",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg"
+  },
+  "Flag of Portugal.svg": {
+    "url": "/static/quiz/flag-11.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg",
+    "author": "Original:   Columbano Bordalo Pinheiro (1910; generic design)   Vector:    Vítor Luís Rodrigues; António Martins-Tuválkin (2004; this specific vector set: see sources)",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal.svg"
+  },
+  "Flag of Canada.svg": {
+    "url": "/static/quiz/flag-12.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg",
+    "author": "Created by George F. G. Stanley /   E Pluribus Anthony  /  User:Mzajac",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Canada.svg"
+  },
+  "Flag of Greece.svg": {
+    "url": "/static/quiz/flag-13.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg",
+    "author": "Unknown author Unknown author",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg"
+  },
+  "Flag of Sweden.svg": {
+    "url": "/static/quiz/flag-14.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg",
+    "author": "Jon Harald Søby  and others.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg"
+  },
+  "Flag of Switzerland.svg": {
+    "url": "/static/quiz/flag-15.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg",
+    "author": "Original: Unknown \nVector:\n User:Marc Mongenet \nCredits:\n \n User:-xfi- \n User:Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland.svg"
+  },
+  "Flag of Belgium.svg": {
+    "url": "/static/quiz/flag-16.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg",
+    "author": "Dbenbenn  and others",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg"
+  },
+  "Flag of the Netherlands.svg": {
+    "url": "/static/quiz/flag-17.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg",
+    "author": "Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg"
+  },
+  "Flag of India.svg": {
+    "url": "/static/quiz/flag-18.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg",
+    "author": "Government of India",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_India.svg"
+  },
+  "Flag of Australia.svg": {
+    "url": "/static/quiz/flag-19.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg",
+    "author": "Original:   Ivor Evans, Leslie John Hawkins, Egbert John Nuttall, Annie Dorrington and William Stevens   Vector:    Ian Fieggen",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Australia.svg"
+  },
+  "Flag of Turkey.svg": {
+    "url": "/static/quiz/flag-20.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg",
+    "author": "David Benbennick  (original author)",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg"
+  },
+  "Flag of Egypt.svg": {
+    "url": "/static/quiz/flag-21.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Egypt.svg"
+  },
+  "Flag of Morocco.svg": {
+    "url": "/static/quiz/flag-22.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg",
+    "author": "Denelson83 ,  Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg"
+  },
+  "Flag of South Africa.svg": {
+    "url": "/static/quiz/flag-23.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg",
+    "author": "Flag design by  Frederick Brownell , image by Wikimedia Commons users",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg"
+  },
+  "Flag of South Korea.svg": {
+    "url": "/static/quiz/flag-24.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg",
+    "author": "Original:   Government of the Republic of Korea   Vector:    Great Brightstar  and others",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg"
+  },
+  "Flag of Israel.svg": {
+    "url": "/static/quiz/flag-25.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Israel.svg",
+    "author": "Israel Belkind and Fanny Abramovitch (original) \n “The Provisional Council of State Proclamation of the Flag of the State of Israel”  of 25 Tishrei 5709 (28 October 1948) provides the official specification for the design of the Israeli flag. \n The color of the Magen David and the stripes of the Isr",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Israel.svg"
+  },
+  "Flag of Chile.svg": {
+    "url": "/static/quiz/flag-26.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg",
+    "author": "See  file history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg"
+  },
+  "Flag of Peru.svg": {
+    "url": "/static/quiz/flag-27.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru.svg",
+    "author": "David Benbennick",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Peru.svg"
+  },
+  "Flag of Cuba.svg": {
+    "url": "/static/quiz/flag-28.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg",
+    "author": "Miguel Teurbe Tolón and Narciso López",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg"
+  },
+  "Flag of Thailand.svg": {
+    "url": "/static/quiz/flag-29.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand.svg",
+    "author": "Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Thailand.svg"
+  },
+  "Flag of Vietnam.svg": {
+    "url": "/static/quiz/flag-30.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Vietnam.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Vietnam.svg"
+  },
+  "Flag of the Philippines.svg": {
+    "url": "/static/quiz/flag-31.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Philippines.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Philippines.svg"
+  },
+  "Flag of Saudi Arabia.svg": {
+    "url": "/static/quiz/flag-32.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Saudi_Arabia.svg",
+    "author": "The Shura Council",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Saudi_Arabia.svg"
+  },
+  "Flag of the United Arab Emirates.svg": {
+    "url": "/static/quiz/flag-33.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Arab_Emirates.svg",
+    "author": "Abdulla Mohammed Al Maainah",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Arab_Emirates.svg"
+  },
+  "Flag of Austria.svg": {
+    "url": "/static/quiz/flag-34.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Austria.svg",
+    "author": "Bundesministerium für Landesverteidigung",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Austria.svg"
+  },
+  "Flag of Hungary.svg": {
+    "url": "/static/quiz/flag-35.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Hungary.svg",
+    "author": "SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Hungary.svg"
+  },
+  "Flag of the Czech Republic.svg": {
+    "url": "/static/quiz/flag-36.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg",
+    "author": "Jaroslav Kursa",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg"
+  },
+  "Flag of Ukraine.svg": {
+    "url": "/static/quiz/flag-37.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg",
+    "author": "Government of Ukraine",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg"
+  },
+  "Flag of Pakistan.svg": {
+    "url": "/static/quiz/flag-38.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg",
+    "author": "User:Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg"
+  },
+  "Flag of Bangladesh.svg": {
+    "url": "/static/quiz/flag-39.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg"
+  },
+  "Flag of Malaysia.svg": {
+    "url": "/static/quiz/flag-40.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Malaysia.svg",
+    "author": "MapGrid   (old version  SKopp ,  Zscout370   and   Ranking Update )",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Malaysia.svg"
+  },
+  "Flag of Singapore.svg": {
+    "url": "/static/quiz/flag-41.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Singapore.svg",
+    "author": "Original:   Government of Singapore   Vector:    Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Singapore.svg"
+  },
+  "Flag of Jamaica.svg": {
+    "url": "/static/quiz/flag-42.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg",
+    "author": "The  SVG  code is  valid .  This  vector image  was created with  Inkscape  by  SKopp , and then  manually  edited by  Zscout370 ,  Madden  and others.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg"
+  },
+  "Flag of Qatar.svg": {
+    "url": "/static/quiz/flag-43.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Qatar.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Qatar.svg"
+  },
+  "Flag of Kazakhstan.svg": {
+    "url": "/static/quiz/flag-44.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Kazakhstan.svg",
+    "author": "Shaken Niyazbekop",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Kazakhstan.svg"
+  },
+  "Flag of the Dominican Republic.svg": {
+    "url": "/static/quiz/flag-45.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Dominican_Republic.svg",
+    "author": "Juan Pablo Duarte",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Dominican_Republic.svg"
+  },
+  "Flag of Croatia.svg": {
+    "url": "/static/quiz/flag-46.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Croatia.svg",
+    "author": "Nightstallion, Elephantus, Neoneo13, Denelson83, Rainman, R-41, Minestrone, Lupo, Zscout370, Ma Ga  (based on  Decision of the Parliament )",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Croatia.svg"
+  },
+  "Flag of Cambodia.svg": {
+    "url": "/static/quiz/flag-47.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cambodia.svg",
+    "author": "Unknown author Unknown author",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cambodia.svg"
+  },
+  "Flag of Ireland.svg": {
+    "url": "/static/quiz/flag-48.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg",
+    "author": "Éire",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg"
+  },
+  "Flag of Ivory Coast.svg": {
+    "url": "/static/quiz/flag-49.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg"
+  },
+  "Flag of Chad.svg": {
+    "url": "/static/quiz/flag-50.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Chad.svg",
+    "author": "SKopp  & others (see upload log)",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Chad.svg"
+  },
+  "Flag of Romania.svg": {
+    "url": "/static/quiz/flag-51.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg",
+    "author": "AdiJapan",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg"
+  },
+  "Flag of Andorra.svg": {
+    "url": "/static/quiz/flag-52.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Andorra.svg",
+    "author": "Original:   Napoleon III   Vector:    HansenBCN",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Andorra.svg"
+  },
+  "Flag of Mali.svg": {
+    "url": "/static/quiz/flag-53.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Mali.svg",
+    "author": "SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Mali.svg"
+  },
+  "Flag of Senegal.svg": {
+    "url": "/static/quiz/flag-54.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg",
+    "author": "Original upload by  Nightstallion",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg"
+  },
+  "Flag of Cameroon.svg": {
+    "url": "/static/quiz/flag-56.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg",
+    "author": "(of code)  -xfi-",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg"
+  },
+  "Flag of Benin.svg": {
+    "url": "/static/quiz/flag-57.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Benin.svg",
+    "author": "Drawn by  User:SKopp , rewritten by  User:Gabbe",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Benin.svg"
+  },
+  "Flag of Ghana.svg": {
+    "url": "/static/quiz/flag-58.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg",
+    "author": "Theodosia Okoh",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg"
+  },
+  "Flag of Monaco.svg": {
+    "url": "/static/quiz/flag-59.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg",
+    "author": "Drawn by  User:SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg"
+  },
+  "Flag of Indonesia.svg": {
+    "url": "/static/quiz/flag-60.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Indonesia.svg",
+    "author": "Jayakatwang",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Indonesia.svg"
+  },
+  "Flag of Poland.svg": {
+    "url": "/static/quiz/flag-61.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg",
+    "author": "See below.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg"
+  },
+  "Flag of Norway.svg": {
+    "url": "/static/quiz/flag-62.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg",
+    "author": "Original:   Fredrik Meltzer   Vector:    Gutten på Hemsen",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg"
+  },
+  "Flag of Iceland.svg": {
+    "url": "/static/quiz/flag-63.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Iceland.svg",
+    "author": "Original:   Matthías Þórðarson   Vector:    Árni Dagur  and  Magasjukur2",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Iceland.svg"
+  },
+  "Flag of Denmark.svg": {
+    "url": "/static/quiz/flag-64.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg",
+    "author": "Madden  and others",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg"
+  },
+  "Flag of Finland.svg": {
+    "url": "/static/quiz/flag-65.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg",
+    "author": "Unknown",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg"
+  },
+  "Flag of Colombia.svg": {
+    "url": "/static/quiz/flag-66.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg"
+  },
+  "Flag of Ecuador.svg": {
+    "url": "/static/quiz/flag-67.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ecuador.svg",
+    "author": "President of the Republic of Ecuador, first uploaded by Denelson83 as Flag of Ecuador.svg, modifications by Husunqu, Zscout370",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ecuador.svg"
+  },
+  "Flag of Venezuela.svg": {
+    "url": "/static/quiz/flag-68.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg",
+    "author": "Various, see  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg"
+  },
+  "Flag of Guatemala.svg": {
+    "url": "/static/quiz/flag-69.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala.svg",
+    "author": "K21edgo",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala.svg"
+  },
+  "Flag of El Salvador.svg": {
+    "url": "/static/quiz/flag-70.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Salvador.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_El_Salvador.svg"
+  },
+  "Flag of Honduras.svg": {
+    "url": "/static/quiz/flag-71.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Honduras_(1949%E2%80%932022,_2026%E2%80%93present).svg",
+    "author": "Kes47",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Honduras_(1949%E2%80%932022,_2026%E2%80%93present).svg"
+  },
+  "Flag of Nicaragua.svg": {
+    "url": "/static/quiz/flag-72.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua.svg",
+    "author": "C records",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua.svg"
+  },
+  "Flag of Costa Rica.svg": {
+    "url": "/static/quiz/flag-73.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Costa_Rica.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Costa_Rica.svg"
+  },
+  "Flag of New Zealand.svg": {
+    "url": "/static/quiz/flag-74.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_New_Zealand.svg",
+    "author": "Original:   Albert Hastings Markham   Vector:    Zscout370 ,  Hugh Jass , s. File history",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_New_Zealand.svg"
+  },
+  "Flag of Fiji.svg": {
+    "url": "/static/quiz/flag-75.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Fiji.svg",
+    "author": "Tessa Mackenzie",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Fiji.svg"
+  },
+  "Flag of Slovenia.svg": {
+    "url": "/static/quiz/flag-76.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovenia.svg",
+    "author": "Original:   Marko Pogačnik   Vector:    Achim1999",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovenia.svg"
+  },
+  "Flag of Slovakia.svg": {
+    "url": "/static/quiz/flag-77.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg",
+    "author": "Original:   Ladislav Čisárik and Ladislav Vrtel   Vector:    SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"
+  },
+  "Flag of Serbia.svg": {
+    "url": "/static/quiz/flag-78.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Serbia.svg",
+    "author": "See  File history  below for details.",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Serbia.svg"
+  },
+  "Flag of Bulgaria.svg": {
+    "url": "/static/quiz/flag-79.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg",
+    "author": "SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg"
+  },
+  "Flag of Albania.svg": {
+    "url": "/static/quiz/flag-80.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg",
+    "author": "Sadik Kaceli",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg"
+  },
+  "Flag of Kenya.svg": {
+    "url": "/static/quiz/flag-81.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Kenya.svg",
+    "author": "User:Pumbaa80",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Kenya.svg"
+  },
+  "Flag of Ethiopia.svg": {
+    "url": "/static/quiz/flag-82.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Ethiopia.svg",
+    "author": "Drawn by User:SKopp",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Ethiopia.svg"
+  },
+  "Flag of Uganda.svg": {
+    "url": "/static/quiz/flag-83.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Uganda.svg",
+    "author": "tobias",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Uganda.svg"
+  },
+  "Flag of Guinea.svg": {
+    "url": "/static/quiz/flag-55.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Guinea.svg",
+    "author": "Wikimedia Commons",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Guinea.svg"
+  },
+  "Flag of Tanzania.svg": {
+    "url": "/static/quiz/flag-84.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Flag_of_Tanzania.svg",
+    "author": "Wikimedia Commons",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flag_of_Tanzania.svg"
+  },
+  "Cheetah": {
+    "url": "/static/quiz/photo-0.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheetah_(Acinonyx_jubatus),_Maasai_Mara.jpg",
+    "author": "Hobbyfotowiki",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Giant panda": {
+    "url": "/static/quiz/photo-1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Giant_panda_in_Edinburgh_Zoo_01.jpg",
+    "author": "Adam Harangozó",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Axolotl": {
+    "url": "/static/quiz/photo-2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Axolotl_in_aquarium.jpg",
+    "author": "Bildflut",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "African bush elephant": {
+    "url": "/static/quiz/photo-3.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:African_Elephant-1.jpg",
+    "author": "MBERABAHIZI",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Giraffe": {
+    "url": "/static/quiz/photo-4.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Adult_Giraffe_Kenya.jpg",
+    "author": "safaritravelplus",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Lion": {
+    "url": "/static/quiz/photo-5.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Panthera_leo_(Lion),_Burgers_zoo,_Arnhem,_the_Netherlands.JPG",
+    "author": "Bj.schoenmakers",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Polar bear": {
+    "url": "/static/quiz/photo-6.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Polar-bear-arctic-wildlife-snow-53425.jpg",
+    "author": "358611",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Koala": {
+    "url": "/static/quiz/photo-7.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Koala_Phascolarctos_cinereus.jpg",
+    "author": "Sklmsta",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Tiger": {
+    "url": "/static/quiz/photo-8.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Bengal_tiger_(Panthera_tigris_tigris)_scratching_tree_with_its_claws_at_Pilibhit_tiger_reserve.jpg",
+    "author": "Pixel009",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Emperor penguin": {
+    "url": "/static/quiz/photo-9.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Emperor_penguin.jpg",
+    "author": "Wikimedia Commons",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Emperor_penguin.jpg"
+  },
+  "Eiffel Tower": {
+    "url": "/static/quiz/photo-10.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Eiffel_Tower_from_the_observation_level_of_the_Montparnasse_tower,_3_July_2015.jpg",
+    "author": "Joe deSousa",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Colosseum": {
+    "url": "/static/quiz/photo-11.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vertical_view_Colosseum_Rome_Italy.jpg",
+    "author": "Jebulon",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Machu Picchu": {
+    "url": "/static/quiz/photo-12.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ruins_of_Machu_Picchu_(Unsplash_jpMyAqHat7g).jpg",
+    "author": "Amanda Kerr  amandakerr",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Taj Mahal": {
+    "url": "/static/quiz/photo-13.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_2018.jpg",
+    "author": "Almbauer",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Great Wall of China": {
+    "url": "/static/quiz/photo-14.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_at_Jinshanling_10.jpg",
+    "author": "H2v5o68z",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Statue of Liberty": {
+    "url": "/static/quiz/photo-15.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_with_pedestal_and_base_2024.jpg",
+    "author": "AskALotl",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Sagrada Família": {
+    "url": "/static/quiz/photo-16.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sagrada_Fam%C3%ADlia_church_in_Barcelona,_Spain_(Unsplash).jpg",
+    "author": "Eran Menashri  chesnutt",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Sydney Opera House": {
+    "url": "/static/quiz/photo-17.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_2008.jpg",
+    "author": "CyberXRef",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Christ the Redeemer (statue)": {
+    "url": "/static/quiz/photo-18.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_on_the_Corcovado,_Rio_de_Janeiro.jpg",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "Stonehenge": {
+    "url": "/static/quiz/photo-19.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Stonehenge,_June_2018.jpg",
+    "author": "Valhallanrose",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+}

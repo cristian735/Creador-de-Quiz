@@ -389,8 +389,8 @@
       if (videoStyle.value === 'banderas') {
         note.textContent = 'Fácil: la bandera es la pregunta. Medio: mezcla de preguntas y respuestas. Difícil: las banderas son las respuestas y se parecen entre sí.';
         note.hidden = false;
-      } else if (['fotos', 'lugares', 'animales'].includes(videoStyle.value)) {
-        note.textContent = 'Este tipo utiliza un catálogo visual fijo; sus preguntas no cambian según la dificultad. Si no hay imágenes disponibles, se muestran pistas de texto.';
+      } else if (['imagenes', 'fotos', 'lugares', 'animales'].includes(videoStyle.value)) {
+        note.textContent = 'Las fotos están incluidas en QuizLab. El catálogo es fijo y las opciones se mezclan en cada partida.';
         note.hidden = false;
       } else {
         note.hidden = true;
@@ -464,7 +464,7 @@
           image.src = imageData.url;
           image.alt = `Opción ${letter}: ${text}`;
           image.addEventListener('error', () => {
-            if (!game.answered && options.classList.contains('photo-options')) {
+            if (button.isConnected && !game.answered && options.classList.contains('photo-options')) {
               showImageFallback(question);
               renderOptions(question, false);
             }
