@@ -18,6 +18,7 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 import edge_tts
+import showcase
 import imageio_ffmpeg
 from flask import Flask, jsonify, render_template, request, send_from_directory
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -37,6 +38,7 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 QUESTION_HISTORY_LOCK = threading.Lock()
 MATH_TOPIC = "Matemáticas"
+SUBSCRIBE_CUE = "Si te gusta este contenido, dale like y suscríbete."
 TOPICS = ("Mezcla general", "Historia", "Geografía", "Biología", "Lengua", MATH_TOPIC)
 QUESTION_IMAGE_PAGES = {
     "¿Qué estrecho separa Europa de África?": "Estrecho de Gibraltar",
@@ -430,78 +432,11 @@ def generate_math_questions(count, difficulty="medio"):
 
 def generate_questions(topic, count, subtopics=None, random_seed=None, answer_history=None, difficulty="medio"):
     subtopics = subtopics or random.sample(list(TOPIC_SUBTOPICS.get(topic, SUBTOPICS)), 3)
-    api_key = os.getenv("API_KEY", "").strip()
     if difficulty not in DIFFICULTY_LEVELS:
         difficulty = "medio"
     if topic == MATH_TOPIC:
         return generate_math_questions(count, difficulty), "calculo"
-    if not api_key:
-        return fallback_questions(topic, count, subtopics, difficulty), "offline"
-
-    random_seed = random_seed or uuid.uuid4().hex[:12]
-    answer_history = answer_history or []
-    prompt = {
-        "topic": topic,
-        "level": DIFFICULTY_LEVELS[difficulty],
-        "count": count,
-        "random_seed": random_seed,
-        "subtemas_aleatorios": subtopics,
-        "instruccion_variedad": (
-            f"NIVEL EDUCATIVO EXACTO: {DIFFICULTY_LEVELS[difficulty]}. "
-            f"Ajusta vocabulario, conceptos y razonamiento a ese curso. "
-            f"PROHIBIDO hacer preguntas cliché o de nivel escolar básico (nada de capitales obvias, "
-            f"planetas del sistema solar ni cuadros famosos). Genera preguntas de CULTURA GENERAL sobre "
-            f"estos subtemas: {', '.join(subtopics)}. Sorprende al usuario con datos curiosos pero reales."
-        ),
-        "instruccion_historial": (
-            f"NO uses ninguno de estos conceptos como respuesta ni en la pregunta: "
-            f"{', '.join(answer_history) if answer_history else 'ninguno'}"
-        ),
-        "required_json_shape": {
-            "questions": [
-                {
-                    "question": "Enunciado breve y claro en español",
-                    "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
-                    "answer": "A",
-                }
-            ]
-        },
-    }
-    payload = {
-        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-        "temperature": 0.8,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    f"Crea preguntas educativas correctas y variadas en español de España. "
-                    f"Las preguntas deben pertenecer exclusivamente al tema '{topic}'. "
-                    f"{TOPIC_CONTENT_GUARDS.get(topic, 'No mezcles el tema seleccionado con otras asignaturas.') } "
-                    f"Devuelve únicamente un objeto JSON con la propiedad questions. Cada pregunta "
-                    "debe tener exactamente cuatro opciones A-D y una respuesta correcta indicada "
-                    "por su letra. Mantén cada pregunta concisa, idealmente con un máximo de 12 palabras. "
-                    "No incluyas explicaciones ni contenido fuera del JSON."
-                ),
-            },
-            {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)},
-        ],
-    }
-    api_request = Request(
-        "https://api.openai.com/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urlopen(api_request, timeout=60) as response:
-            response_data = json.loads(response.read().decode("utf-8"))
-        content = response_data["choices"][0]["message"]["content"]
-        parsed = json.loads(content)
-        questions = validate_questions(parsed.get("questions"), count, topic=topic, difficulty=difficulty)
-        return choose_fresh_questions(questions, topic, count, "openai")
-    except (HTTPError, URLError, TimeoutError, KeyError, TypeError, json.JSONDecodeError, ValueError):
-        return fallback_questions(topic, count, subtopics, difficulty), "offline"
+    return fallback_questions(topic, count, subtopics, difficulty), "offline"
 
 
 def update_job(job_id, **changes):
@@ -636,391 +571,26 @@ def draw_centered_lines(draw, lines, font, center_x, top, fill, line_gap=12):
     return y
 
 
-@lru_cache(maxsize=5)
-def make_background(index=0):
-    if BACKGROUND_IMAGE_FILE.is_file():
-        with Image.open(BACKGROUND_IMAGE_FILE) as background_file:
-            return ImageOps.fit(
-                background_file.convert("RGB"),
-                (1080, 1920),
-                method=Image.Resampling.LANCZOS,
-                centering=(0.5, 0.5),
-            )
-
-    accent_palette = (
-        (153, 28, 255),
-        (193, 35, 255),
-        (130, 45, 255),
-        (220, 35, 232),
-        (155, 55, 245),
-    )
-    accent = accent_palette[index % len(accent_palette)]
-    stops = ((0.0, (4, 2, 15)), (0.42, (13, 3, 32)), (1.0, (3, 1, 13)))
-    image = Image.new("RGB", (1080, 1920))
-    draw = ImageDraw.Draw(image)
-    for y in range(1920):
-        ratio = y / 1919
-        for stop_index in range(len(stops) - 1):
-            start_ratio, start_color = stops[stop_index]
-            end_ratio, end_color = stops[stop_index + 1]
-            if ratio <= end_ratio:
-                local_ratio = (ratio - start_ratio) / (end_ratio - start_ratio)
-                color = tuple(
-                    round(start_color[channel] * (1 - local_ratio) + end_color[channel] * local_ratio)
-                    for channel in range(3)
-                )
-                break
-        draw.line((0, y, 1080, y), fill=color)
-    rays = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ray_draw = ImageDraw.Draw(rays)
-    focal = (795, 1010)
-    for ray_index, x in enumerate(range(-520, 1600, 205)):
-        ray_draw.polygon((focal, (x, 1920), (x + 82, 1920)), fill=(120, 10, 235, 13 if ray_index % 2 else 21))
-    rays = rays.filter(ImageFilter.GaussianBlur(24))
-    image = Image.alpha_composite(image.convert("RGBA"), rays)
-
-    atmosphere = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    glow_draw = ImageDraw.Draw(atmosphere)
-    glow_draw.ellipse((530, 420, 1320, 1200), fill=(104, 0, 235, 74))
-    glow_draw.ellipse((-360, 50, 440, 780), fill=(103, 0, 225, 65))
-    glow_draw.ellipse((-260, 1210, 510, 2070), fill=(119, 0, 245, 74))
-    glow_draw.ellipse((700, 1420, 1390, 2100), fill=(115, 0, 220, 56))
-    atmosphere = atmosphere.filter(ImageFilter.GaussianBlur(112))
-    image = Image.alpha_composite(image, atmosphere)
-
-    marks_glow = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    marks_glow_draw = ImageDraw.Draw(marks_glow)
-    marks_detail = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    marks_draw = ImageDraw.Draw(marks_detail)
-    marks = (
-        (-72, 152, 250, 132),
-        (948, 52, 250, 120),
-        (-48, 705, 195, 106),
-        (942, 780, 185, 102),
-        (-42, 1385, 180, 110),
-        (930, 1370, 190, 118),
-        (-28, 1635, 135, 112),
-        (920, 1615, 150, 100),
-    )
-    for x, y, size, alpha in marks:
-        font = get_font(size)
-        marks_glow_draw.text((x, y), "?", font=font, fill=(*accent, alpha), stroke_width=4, stroke_fill=(224, 66, 255, alpha))
-        marks_draw.text((x + 5, y + 9), "?", font=font, fill=(12, 2, 27, 180), stroke_width=3, stroke_fill=(30, 5, 57, 210))
-        marks_draw.text((x, y), "?", font=font, fill=(*accent, min(190, alpha + 25)), stroke_width=3, stroke_fill=(224, 74, 255, min(235, alpha + 55)))
-    marks_glow = marks_glow.filter(ImageFilter.GaussianBlur(30))
-    image = Image.alpha_composite(image, marks_glow)
-    image = Image.alpha_composite(image, marks_detail)
-
-    circuitry_glow = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    circuit_paths = (
-        ((-20, 190), (110, 60), (248, 60), (310, 0)),
-        ((225, 0), (155, 72), (84, 72), (0, 156)),
-        ((717, 0), (655, 66), (788, 66), (853, 0), (1090, 0)),
-        ((-20, 1510), (85, 1405), (180, 1405)),
-        ((-20, 1640), (86, 1534), (182, 1534), (264, 1452)),
-        ((-20, 1868), (91, 1757), (264, 1757), (360, 1661)),
-        ((904, 1450), (1006, 1552), (1090, 1552)),
-        ((820, 1740), (918, 1838), (1090, 1838)),
-    )
-    circuit_draw = ImageDraw.Draw(circuitry_glow)
-    for path in circuit_paths:
-        circuit_draw.line(path, fill=(169, 19, 255, 170), width=13, joint="curve")
-    circuitry_glow = circuitry_glow.filter(ImageFilter.GaussianBlur(22))
-    image = Image.alpha_composite(image, circuitry_glow)
-
-    details = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    detail_draw = ImageDraw.Draw(details)
-    for path in circuit_paths:
-        detail_draw.line(path, fill=(190, 44, 255, 205), width=3, joint="curve")
-    detail_draw.line(((95, 74), (166, 3), (323, 3)), fill=(242, 68, 255, 245), width=5, joint="curve")
-    detail_draw.line(((725, 117), (790, 53), (959, 53)), fill=(242, 68, 255, 245), width=5, joint="curve")
-    for center_x, center_y, radius in ((50, 365, 18), (1016, 490, 20), (68, 1040, 24), (1010, 1320, 26), (50, 1775, 24), (1000, 1770, 22)):
-        diamond = ((center_x, center_y - radius), (center_x + radius, center_y), (center_x, center_y + radius), (center_x - radius, center_y), (center_x, center_y - radius))
-        detail_draw.line(diamond, fill=(151, 34, 255, 210), width=3)
-    for origin_x, origin_y, rows, columns in ((14, 430, 4, 6), (914, 520, 4, 6), (12, 1420, 5, 6), (910, 1600, 5, 6)):
-        for row in range(rows):
-            for column in range(columns):
-                alpha = 118 if (row + column + index) % 3 == 0 else 56
-                x = origin_x + column * 27
-                y = origin_y + row * 27
-                detail_draw.ellipse((x, y, x + 5, y + 5), fill=(153, 32, 255, alpha))
-    image = Image.alpha_composite(image, details)
-
-    vignette = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    vignette_draw = ImageDraw.Draw(vignette)
-    vignette_draw.rectangle((0, 0, 1079, 1919), outline=(0, 0, 0, 78), width=95)
-    vignette = vignette.filter(ImageFilter.GaussianBlur(68))
-    return Image.alpha_composite(image, vignette).convert("RGB")
-
-
-@lru_cache(maxsize=8)
-def _render_hook_base(hook_text, topic, difficulty="medio"):
-    image = make_background(1).copy()
-    draw = ImageDraw.Draw(image)
-    accent = (193, 35, 255)
-
-    draw.rounded_rectangle((82, 82, 998, 88), radius=3, fill=(54, 25, 83))
-
-    badge_font = get_font(24)
-    badge_text = f"RETO · {topic.upper()}"
-    if difficulty is not None:
-        badge_text += f" · {DIFFICULTY_LEVELS[difficulty].upper()}"
-    badge_width = draw.textbbox((0, 0), badge_text, font=badge_font)[2] + 60
-    draw.rounded_rectangle((540 - badge_width // 2, 190, 540 + badge_width // 2, 258), radius=34, fill=(41, 12, 74), outline=(215, 79, 255), width=3)
-    badge_bounds = draw.textbbox((0, 0), badge_text, font=badge_font)
-    badge_x = 540 - (badge_bounds[2] + badge_bounds[0]) / 2
-    badge_y = 224 - (badge_bounds[3] + badge_bounds[1]) / 2
-    draw.text((badge_x, badge_y), badge_text, font=badge_font, fill=(236, 206, 255))
-
-    draw.rounded_rectangle((72, 390, 1008, 1260), radius=54, fill=(9, 5, 27), outline=(118, 45, 168), width=4)
-    draw.rounded_rectangle((92, 410, 988, 1240), radius=44, fill=(18, 7, 42), outline=(72, 28, 104), width=2)
-
-    for offset in (-1, 1):
-        draw.line((540 - 320 * (1 if offset == 1 else -1), 430, 540 - 260 * (1 if offset == 1 else -1), 430), fill=(191, 65, 255), width=4)
-
-    hook_font = get_font(74)
-    hook_lines = wrap_text(draw, hook_text, hook_font, 820)
-    while len(hook_lines) > 4 and hook_font.size > 48:
-        hook_font = get_font(hook_font.size - 2)
-        hook_lines = wrap_text(draw, hook_text, hook_font, 820)
-
-    line_metrics = []
-    for line in hook_lines:
-        bounds = draw.textbbox((0, 0), line, font=hook_font, stroke_width=2)
-        line_metrics.append((line, bounds[2] - bounds[0]))
-
-    hook_card_height = 118
-    hook_card_gap = 26
-    block_height = len(line_metrics) * hook_card_height + max(0, len(line_metrics) - 1) * hook_card_gap
-    block_top = 730 - block_height // 2
-
-    for line_index, (line, line_width) in enumerate(line_metrics):
-        box_top = block_top + line_index * (hook_card_height + hook_card_gap)
-        box_bottom = box_top + hook_card_height
-        box_left = 540 - line_width // 2 - 26
-        box_right = 540 + line_width // 2 + 26
-        box_width = box_right - box_left
-        draw.rounded_rectangle((box_left, box_top, box_right, box_bottom), radius=18, fill=(40, 12, 71), outline=(107, 38, 150), width=2)
-
-        text_bounds = draw.textbbox((0, 0), line, font=hook_font, stroke_width=2)
-        text_width = text_bounds[2] - text_bounds[0]
-        text_height = text_bounds[3] - text_bounds[1]
-        text_x = box_left + (box_width - text_width) // 2 - text_bounds[0]
-        text_y = box_top + (hook_card_height - text_height) // 2 - text_bounds[1]
-        draw.text((text_x, text_y), line, font=hook_font, fill=(255, 255, 255), stroke_width=2, stroke_fill=(39, 10, 65))
-
-    timer_width = 780
-    draw.rounded_rectangle((150, 1167, 150 + timer_width, 1203), radius=18, fill=(48, 20, 73))
-
-    for number, cx in enumerate((310, 540, 770), start=1):
-        pulse_radius = 58
-        draw.ellipse((cx - pulse_radius, 1083 - pulse_radius, cx + pulse_radius, 1083 + pulse_radius), fill=(30, 11, 58), outline=(139, 53, 191), width=3)
-        number_font = get_font(42)
-        number_label = str(number)
-        number_bounds = draw.textbbox((0, 0), number_label, font=number_font)
-        number_width = number_bounds[2] - number_bounds[0]
-        number_height = number_bounds[3] - number_bounds[1]
-        oval_left = cx - pulse_radius
-        oval_top = 1083 - pulse_radius
-        oval_width = pulse_radius * 2
-        oval_height = pulse_radius * 2
-        number_x = oval_left + (oval_width - number_width) // 2 - number_bounds[0]
-        number_y = oval_top + (oval_height - number_height) // 2 - number_bounds[1]
-        draw.text((number_x, number_y), number_label, font=number_font, fill=(236, 195, 255))
-
-    return image
-
-
 def render_hook_card(hook_text, topic="Mezcla general", animation_progress=1.0, difficulty="medio"):
-    image = _render_hook_base(hook_text, topic, difficulty).copy()
-    draw = ImageDraw.Draw(image)
-    for number, center_x in enumerate((310, 540, 770), start=1):
-        pulse_phase = max(0.0, 1.0 - abs(animation_progress - number / 3.0) * 4.0)
-        pulse_radius = int(58 + pulse_phase * 8)
-        draw.ellipse(
-            (center_x - pulse_radius, 1083 - pulse_radius, center_x + pulse_radius, 1083 + pulse_radius),
-            outline=(222, 130, 255),
-            width=4,
-        )
-
-    smooth_progress = min(1.0, max(0.0, animation_progress))
-    bar_width = int(916 * smooth_progress)
-    draw.rounded_rectangle((82, 82, 998, 88), radius=3, fill=(54, 25, 83))
-    if bar_width:
-        draw.rounded_rectangle((82, 82, 82 + bar_width, 88), radius=3, fill=(220, 96, 255))
-
-    timer_width = 780
-    timer_progress_width = int(timer_width * smooth_progress)
-    draw.rounded_rectangle((150, 1167, 930, 1203), radius=18, fill=(48, 20, 73))
-    if timer_progress_width:
-        draw.rounded_rectangle((150, 1167, 150 + timer_progress_width, 1203), radius=18, fill=(205, 69, 255))
-
-    scan_x = int(72 + 936 * smooth_progress)
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-    overlay_draw.rectangle((max(72, scan_x - 18), 390, min(1008, scan_x + 18), 1260), fill=(225, 92, 255, 42))
-    image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
-
-    return image
+    return showcase.intro("QuizLab", hook_text, "¿Cuántas acertarás?", progress=animation_progress)
 
 
-SUBSCRIBE_CUE = "Si te gusta este contenido, dale like y suscríbete."
-
-
-def render_question_card(question, index, total, countdown=None, answer_reveal=False, question_image=None, subscribe_prompt=False, option_images=None):
-    image = make_background(index).copy()
-    draw = ImageDraw.Draw(image)
-    question_topic = str(question.get("topic", "Mezcla general"))
-    difficulty = question_difficulty(question)
-    difficulty_label = "CATÁLOGO VISUAL" if question.get("type") in VISUAL_STYLES and question.get("type") != "banderas" else DIFFICULTY_LEVELS[difficulty].upper()
-    category_label = "MATEMÁTICAS" if question_topic == MATH_TOPIC else "CULTURA GENERAL"
-    draw.text((82, 92), f"{category_label}  /  {difficulty_label}", font=get_font(25), fill=(203, 127, 255))
-    topic_font = get_font(22)
-    topic_label = question_topic.upper()
-    topic_width = draw.textbbox((0, 0), topic_label, font=topic_font)[2] + 44
-    draw.rounded_rectangle((82, 132, 82 + topic_width, 178), radius=23, fill=(58, 27, 84), outline=(121, 65, 157), width=2)
-    draw.text((104, 139), topic_label, font=topic_font, fill=(230, 194, 255))
-    question_counter = f"PREGUNTA {index + 1:02d} / {total:02d}"
-    counter_font = get_font(28)
-    counter_bounds = draw.textbbox((0, 0), question_counter, font=counter_font)
-    counter_width = counter_bounds[2] - counter_bounds[0] + 38
-    draw.rounded_rectangle((82, 190, 82 + counter_width, 232), radius=21, fill=(40, 18, 61), outline=(103, 57, 137), width=2)
-    counter_x = 82 + (counter_width - (counter_bounds[2] - counter_bounds[0])) / 2 - counter_bounds[0]
-    counter_y = 211 - (counter_bounds[3] - counter_bounds[1]) / 2 - counter_bounds[1]
-    draw.text((counter_x, counter_y), question_counter, font=counter_font, fill=(231, 211, 244))
-    progress_width = 300
-    progress_left = 998 - progress_width
-    draw.rounded_rectangle((progress_left, 205, 998, 215), radius=5, fill=(62, 42, 77))
-    draw.rounded_rectangle((progress_left, 205, progress_left + int(progress_width * (index + 1) / max(total, 1)), 215), radius=5, fill=(196, 106, 255))
-
-    question_y = 285
-    question_height = 315
-    if question_image is not None:
-        if question.get("type") in VISUAL_STYLES or question.get("type") == "imagenes":
-            photo = ImageOps.contain(question_image, (916, 250), method=Image.Resampling.LANCZOS)
-            image.paste(photo, (540 - photo.width // 2, 255 + (250 - photo.height) // 2))
-            question_y = 520
-        else:
-            photo = ImageOps.fit(question_image, (916, 210), method=Image.Resampling.LANCZOS)
-            image.paste(photo, (82, 250))
-            question_y = 475
-        question_height = 635 - question_y
-    question_font, question_lines, question_line_height = fit_video_text(
-        draw, question["question"], 900, question_height, 58, line_gap=18
-    )
-    for line in question_lines:
-        bounds = draw.textbbox((0, 0), line, font=question_font)
-        line_x = 540 - (bounds[2] - bounds[0]) / 2 - bounds[0]
-        draw.text((line_x, question_y - bounds[1]), line, font=question_font, fill=(246, 249, 246))
-        question_y += question_line_height + 18
-
-    card_width, card_height, gap_y = 916, 196, 26
-    start_x, start_y = 82, 660
-    option_colors = ((81, 185, 225), (243, 158, 95), (218, 112, 165), (144, 196, 118))
-    for option_index, (letter, option_text) in enumerate(question["options"].items()):
-        x = start_x
-        y = start_y + option_index * (card_height + gap_y)
-        is_correct = answer_reveal and letter == question["answer"]
-        is_wrong = answer_reveal and letter != question["answer"]
-        option_color = option_colors[option_index]
-        fill = (27, 119, 88) if is_correct else ((12, 7, 25) if is_wrong else (19, 10, 37))
-        outline = (105, 235, 159) if is_correct else ((70, 43, 91) if is_wrong else option_color)
-        shadow = (7, 3, 17) if not is_correct else (15, 59, 43)
-        draw.rounded_rectangle((x + 3, y + 6, x + card_width + 3, y + card_height + 6), radius=18, fill=shadow)
-        draw.rounded_rectangle((x, y, x + card_width, y + card_height), radius=18, fill=fill, outline=outline, width=2)
-        draw.rounded_rectangle((x + 2, y + 18, x + 8, y + card_height - 18), radius=3, fill=(105, 235, 159) if is_correct else (option_color if not is_wrong else (92, 70, 105)))
-        letter_fill = (31, 130, 88) if is_correct else (tuple(channel // 4 for channel in option_color) if not is_wrong else (36, 28, 45))
-        letter_top = y + (card_height - 74) // 2
-        draw.rounded_rectangle((x + 25, letter_top, x + 99, letter_top + 74), radius=13, fill=letter_fill)
-        letter_font = get_font(38)
-        letter_bounds = draw.textbbox((0, 0), letter, font=letter_font)
-        letter_x = x + 62 - (letter_bounds[2] + letter_bounds[0]) / 2
-        letter_y = letter_top + 37 - (letter_bounds[3] + letter_bounds[1]) / 2
-        draw.text((letter_x, letter_y), letter, font=letter_font, fill=(245, 255, 249) if is_correct else (option_color if not is_wrong else (150, 130, 163)))
-        if is_correct:
-            status_width = 170
-            status_left = x + card_width - status_width - 26
-            draw.rounded_rectangle((status_left, y + 14, status_left + status_width, y + 54), radius=20, fill=(52, 183, 118))
-            status_font = get_font(20)
-            status_bounds = draw.textbbox((0, 0), "CORRECTA", font=status_font)
-            draw.text(
-                (status_left + (status_width - (status_bounds[2] - status_bounds[0])) / 2 - status_bounds[0],
-                 y + 34 - (status_bounds[3] + status_bounds[1]) / 2),
-                "CORRECTA", font=status_font, fill=(242, 255, 248),
-            )
-        if option_images:
-            photo = ImageOps.contain(option_images[letter], (215, 164), method=Image.Resampling.LANCZOS)
-            image.paste(photo, (x + 130 + (215 - photo.width) // 2, y + 16 + (164 - photo.height) // 2))
-            option_text = option_text if answer_reveal else f"Opción {letter}"
-            text_x = x + 370
-        else:
-            text_x = x + 130
-        option_font, option_lines, option_line_height = fit_video_text(
-            draw, option_text, card_width - (580 if option_images else 340), card_height - 40, 35, line_gap=7
-        )
-        text_height = len(option_lines) * option_line_height + (len(option_lines) - 1) * 7
-        line_y = y + (card_height - text_height) / 2
-        for line in option_lines:
-            bounds = draw.textbbox((0, 0), line, font=option_font)
-            draw.text((text_x - bounds[0], line_y - bounds[1]), line, font=option_font, fill=(248, 255, 251) if is_correct else ((225, 218, 235) if not is_wrong else (132, 119, 145)))
-            line_y += option_line_height + 7
-
-    if countdown is not None:
-        draw.text((82, 1560), "TIEMPO PARA PENSAR", font=get_font(24), fill=(204, 139, 255))
-        number = str(countdown)
-        number_font = get_font(92)
-        number_bounds = draw.textbbox((0, 0), number, font=number_font)
-        draw.text((540 - (number_bounds[2] - number_bounds[0]) / 2, 1598), number, font=number_font, fill=(246, 249, 246))
-        draw.rounded_rectangle((140, 1800, 940, 1820), radius=10, fill=(48, 24, 72))
-        elapsed = 5 - countdown
-        if elapsed:
-            draw.rounded_rectangle(
-                (140, 1800, 140 + int(800 * elapsed / 5), 1820), radius=10, fill=(198, 68, 255)
-            )
-    elif answer_reveal:
-        label = f"RESPUESTA CORRECTA: {question['answer']}"
-        label_font = get_font(34)
-        label_bounds = draw.textbbox((0, 0), label, font=label_font)
-        label_width = label_bounds[2] - label_bounds[0] + 64
-        label_left = (1080 - label_width) / 2
-        draw.rounded_rectangle((label_left, 1580, label_left + label_width, 1644), radius=32, fill=(22, 78, 58), outline=(105, 235, 159), width=2)
-        draw.text((540 - (label_bounds[2] + label_bounds[0]) / 2, 1612 - (label_bounds[3] + label_bounds[1]) / 2), label, font=label_font, fill=(160, 250, 196))
-        if subscribe_prompt:
-            cue = "DALE LIKE Y SUSCRÍBETE"
-            cue_font = get_font(30)
-            cue_bounds = draw.textbbox((0, 0), cue, font=cue_font)
-            cue_width = cue_bounds[2] - cue_bounds[0] + 64
-            cue_left = (1080 - cue_width) / 2
-            draw.rounded_rectangle((cue_left, 1676, cue_left + cue_width, 1740), radius=32, fill=(41, 12, 74), outline=(215, 79, 255), width=2)
-            draw.text((540 - (cue_bounds[2] + cue_bounds[0]) / 2, 1708 - (cue_bounds[3] + cue_bounds[1]) / 2), cue, font=cue_font, fill=(236, 206, 255))
-
+def render_question_card(question, index, total, countdown=None, answer_reveal=False,
+                         question_image=None, subscribe_prompt=False, option_images=None):
+    level = DIFFICULTY_LEVELS[question_difficulty(question)].split()[0]
+    image = showcase.card(question.get("topic","QuizLab"), question["question"],
+                          question["options"], question["answer"], index, total,
+                          answer_reveal, question_image, option_images,
+                          "¡Acierto!  ·  Dale like y suscríbete" if subscribe_prompt else "",
+                          level=level, seconds=None)
+    if countdown is not None and not answer_reveal:
+        overlay = render_countdown_overlay(countdown)
+        image.paste(overlay,(100,1450),overlay)
     return image
 
 
 def render_countdown_overlay(countdown):
-    image = Image.new("RGBA", (800, 400), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    label = "TIEMPO PARA PENSAR"
-    label_font = get_font(24)
-    label_width = draw.textbbox((0, 0), label, font=label_font)[2]
-    draw.text(((800 - label_width) // 2, 78), label, font=label_font, fill=(204, 139, 255, 255))
-    number = str(max(0, math.ceil(countdown)))
-    number_font = get_font(92)
-    number_bounds = draw.textbbox((0, 0), number, font=number_font)
-    number_width = number_bounds[2] - number_bounds[0]
-    number_height = number_bounds[3] - number_bounds[1]
-    draw.ellipse((330, 116, 470, 256), fill=(30, 11, 58, 238), outline=(139, 53, 191, 255), width=4)
-    number_x = 400 - number_width // 2 - number_bounds[0]
-    number_y = 186 - number_height // 2 - number_bounds[1]
-    draw.text((number_x, number_y), number, font=number_font, fill=(246, 249, 255, 255))
-    draw.rounded_rectangle((0, 350, 800, 370), radius=10, fill=(48, 24, 72, 238))
-    progress = min(1.0, max(0.0, (5.0 - countdown) / 5.0))
-    progress_width = int(800 * progress)
-    if progress_width:
-        draw.rounded_rectangle(
-            (0, 350, progress_width, 370), radius=10, fill=(198, 68, 255, 255)
-        )
-    return image
+    return showcase.clock(countdown)
 
 
 def run_ffmpeg(command):
@@ -1172,7 +742,7 @@ def encode_countdown_scene(question_image, output_path, tick_path, audio_path=No
     command.extend(["-i", str(tick_path)])
     voice_filter = f"{atempo_filter(audio_tempo)},apad,atrim=duration=5,asetpts=N/SR/TB"
     filter_graph = (
-        "[0:v][1:v]overlay=140:1450:shortest=1,format=yuv420p[v];"
+        "[0:v][1:v]overlay=100:1450:shortest=1,format=yuv420p[v];"
         f"[2:a]{voice_filter}[voice];[3:a]volume=0.42[ticks];"
         "[voice][ticks]amix=inputs=2:duration=first:dropout_transition=0,"
         "alimiter=limit=0.95[aout]"
@@ -1422,6 +992,14 @@ def index():
     return render_template("index.html", long_topics=TOPICS)
 
 
+@app.get("/api/design-preview.png")
+def design_preview():
+    sample = render_question_card(load_fallback_questions()[0], 0, 5, countdown=3)
+    data = BytesIO()
+    sample.resize((540, 960), Image.Resampling.LANCZOS).save(data, "PNG")
+    return data.getvalue(), 200, {"Content-Type": "image/png", "Cache-Control": "no-store"}
+
+
 @app.post("/api/quiz")
 def create_interactive_quiz():
     data = request.get_json(silent=True)
@@ -1519,6 +1097,17 @@ def generation_status(job_id):
 @app.get("/videos/<path:filename>")
 def download_video(filename):
     return send_from_directory(VIDEO_DIR, filename, as_attachment=False, mimetype="video/mp4")
+
+
+from studio import studio, LOCK as studio_lock
+app.register_blueprint(studio)
+
+
+@app.get("/api/runtime")
+def runtime():
+    with JOBS_LOCK:
+        busy = any(job["status"] in ("queued", "processing") for job in JOBS.values())
+    return jsonify(app="QuizLab", design="Pop", busy=busy or studio_lock.locked())
 
 
 if __name__ == "__main__":

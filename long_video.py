@@ -11,6 +11,7 @@ import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFilter
 
 import app
+import showcase
 from long_geography import LONG_QUESTION_COUNT, LONG_TOPIC
 from long_questions import long_questions
 
@@ -39,136 +40,21 @@ def tempo_to_fit(audio_seconds, target_seconds):
     return audio_seconds / usable
 
 
-@lru_cache(maxsize=8)
-def make_long_background(index=0):
-    accent = ((153, 28, 255), (193, 35, 255), (130, 45, 255), (220, 35, 232))[index % 4]
-    image = Image.new("RGB", LONG_SIZE, (8, 3, 22))
-    draw = ImageDraw.Draw(image)
-    for y in range(LONG_SIZE[1]):
-        ratio = y / (LONG_SIZE[1] - 1)
-        color = tuple(round(10 + channel * (1 - ratio) * 0.35) for channel in (18, 6, 42))
-        draw.line((0, y, LONG_SIZE[0], y), fill=color)
-    glow = Image.new("RGBA", LONG_SIZE, (0, 0, 0, 0))
-    glow_draw = ImageDraw.Draw(glow)
-    glow_draw.ellipse((1180, -180, 2140, 620), fill=(*accent, 54))
-    glow_draw.ellipse((-280, 620, 520, 1280), fill=(88, 18, 168, 70))
-    glow = glow.filter(ImageFilter.GaussianBlur(46))
-    image = Image.alpha_composite(image.convert("RGBA"), glow)
-    marks = Image.new("RGBA", LONG_SIZE, (0, 0, 0, 0))
-    marks_draw = ImageDraw.Draw(marks)
-    for x, y, size, alpha in ((-20, 80, 150, 90), (1680, 40, 130, 80), (1760, 760, 120, 70), (-30, 820, 110, 64)):
-        font = app.get_font(size)
-        marks_draw.text((x, y), "?", font=font, fill=(*accent, alpha))
-    image = Image.alpha_composite(image, marks.filter(ImageFilter.GaussianBlur(1)))
-    return image.convert("RGB")
-
-
-def _centered_text(draw, text, font, center, y, fill):
-    bounds = draw.textbbox((0, 0), text, font=font)
-    draw.text((center - (bounds[2] + bounds[0]) / 2, y - (bounds[3] + bounds[1]) / 2), text, font=font, fill=fill)
-
-
 def render_long_hook(hook_text, topic=LONG_TOPIC, progress=1.0, difficulty="medio"):
-    image = make_long_background(1).copy()
-    draw = ImageDraw.Draw(image)
-    badge = f"VÍDEO LARGO  ·  {topic.upper()}  ·  {app.DIFFICULTY_LEVELS[difficulty].split(' · ')[0].upper()}"
-    badge_font = app.get_font(28)
-    badge_width = draw.textbbox((0, 0), badge, font=badge_font)[2] + 72
-    draw.rounded_rectangle((960 - badge_width / 2, 92, 960 + badge_width / 2, 164), radius=36, fill=(41, 12, 74), outline=(215, 79, 255), width=3)
-    _centered_text(draw, badge, badge_font, 960, 128, (236, 206, 255))
-
-    font = app.get_font(64)
-    lines = app.wrap_text(draw, hook_text, font, 1500)
-    while len(lines) > 4 and font.size > 42:
-        font = app.get_font(font.size - 2)
-        lines = app.wrap_text(draw, hook_text, font, 1500)
-    top = 430 - (len(lines) * 108) // 2
-    for line_index, line in enumerate(lines):
-        bounds = draw.textbbox((0, 0), line, font=font)
-        width = bounds[2] - bounds[0] + 72
-        box_top = top + line_index * 108
-        draw.rounded_rectangle((960 - width / 2, box_top, 960 + width / 2, box_top + 88), radius=18, fill=(40, 12, 71), outline=(107, 38, 150), width=2)
-        _centered_text(draw, line, font, 960, box_top + 44, (255, 255, 255))
-
-    draw.rounded_rectangle((360, 860, 1560, 896), radius=18, fill=(48, 20, 73))
-    filled = int(1200 * min(1.0, max(0.0, progress)))
-    if filled:
-        draw.rounded_rectangle((360, 860, 360 + filled, 896), radius=18, fill=(205, 69, 255))
-    _centered_text(draw, "50 PREGUNTAS  ·  COMENTA CUÁNTAS ACERTASTE", app.get_font(26), 960, 960, (214, 176, 255))
-    return image
+    return showcase.intro(topic, f"{LONG_QUESTION_COUNT} preguntas",
+                          app.DIFFICULTY_LEVELS[difficulty], wide=True, progress=progress)
 
 
 def render_long_question(question, index, total, answer_reveal=False, subscribe_prompt=False):
-    image = make_long_background(index).copy()
-    draw = ImageDraw.Draw(image)
-    difficulty = app.DIFFICULTY_LEVELS[app.question_difficulty(question)].upper()
-    draw.text((72, 36), f"{question['topic'].upper()}  /  {difficulty}", font=app.get_font(26), fill=(203, 127, 255))
-    counter = f"PREGUNTA {index + 1:02d} / {total:02d}"
-    counter_font = app.get_font(28)
-    counter_width = draw.textbbox((0, 0), counter, font=counter_font)[2]
-    draw.text((1848 - counter_width, 36), counter, font=counter_font, fill=(231, 211, 244))
-    draw.rounded_rectangle((72, 92, 1848, 106), radius=7, fill=(62, 42, 77))
-    draw.rounded_rectangle((72, 92, 72 + int(1776 * (index + 1) / max(total, 1)), 106), radius=7, fill=(196, 106, 255))
-
-    question_font, lines, line_height = app.fit_video_text(draw, question["question"], 1680, 230, 58, line_gap=12)
-    text_height = len(lines) * line_height + max(0, len(lines) - 1) * 12
-    question_y = 168 + (230 - text_height) / 2
-    for line in lines:
-        bounds = draw.textbbox((0, 0), line, font=question_font)
-        draw.text((960 - (bounds[2] - bounds[0]) / 2 - bounds[0], question_y - bounds[1]), line, font=question_font, fill=(246, 249, 246))
-        question_y += line_height + 12
-
-    card_w, card_h, gap = 864, 142, 24
-    start_x, start_y = 84, 455
-    colors = ((81, 185, 225), (243, 158, 95), (218, 112, 165), (144, 196, 118))
-    for option_index, (letter, option_text) in enumerate(question["options"].items()):
-        x = start_x + (option_index % 2) * (card_w + gap)
-        y = start_y + (option_index // 2) * (card_h + gap)
-        correct = answer_reveal and letter == question["answer"]
-        wrong = answer_reveal and letter != question["answer"]
-        color = colors[option_index]
-        fill = (27, 119, 88) if correct else ((12, 7, 25) if wrong else (19, 10, 37))
-        outline = (105, 235, 159) if correct else ((70, 43, 91) if wrong else color)
-        draw.rounded_rectangle((x, y, x + card_w, y + card_h), radius=18, fill=fill, outline=outline, width=3)
-        letter_fill = (31, 130, 88) if correct else (tuple(channel // 4 for channel in color) if not wrong else (36, 28, 45))
-        draw.rounded_rectangle((x + 22, y + 36, x + 94, y + 106), radius=12, fill=letter_fill)
-        _centered_text(draw, letter, app.get_font(36), x + 58, y + 71, (245, 255, 249) if correct else color)
-        option_font, option_lines, option_line_height = app.fit_video_text(draw, option_text, 700, 100, 34, line_gap=6)
-        line_y = y + (card_h - (len(option_lines) * option_line_height + (len(option_lines) - 1) * 6)) / 2
-        for line in option_lines:
-            bounds = draw.textbbox((0, 0), line, font=option_font)
-            draw.text((x + 124 - bounds[0], line_y - bounds[1]), line, font=option_font, fill=(248, 255, 251) if correct else (225, 218, 235))
-            line_y += option_line_height + 6
-
-    if answer_reveal:
-        label = f"RESPUESTA CORRECTA: {question['answer']}"
-        label_font = app.get_font(32)
-        label_width = draw.textbbox((0, 0), label, font=label_font)[2] + 64
-        left = 960 - label_width / 2
-        draw.rounded_rectangle((left, 812, left + label_width, 876), radius=32, fill=(22, 78, 58), outline=(105, 235, 159), width=2)
-        _centered_text(draw, label, label_font, 960, 844, (160, 250, 196))
-        if subscribe_prompt:
-            cue = LONG_SUBSCRIBE_CUE.upper()
-            cue_font = app.get_font(30)
-            cue_width = draw.textbbox((0, 0), cue, font=cue_font)[2] + 64
-            cue_left = 960 - cue_width / 2
-            draw.rounded_rectangle((cue_left, 900, cue_left + cue_width, 968), radius=32, fill=(41, 12, 74), outline=(215, 79, 255), width=2)
-            _centered_text(draw, cue, cue_font, 960, 934, (236, 206, 255))
-    return image
+    return showcase.card(question.get("topic", LONG_TOPIC), question["question"],
+                          question["options"], question["answer"], index, total,
+                          answer_reveal, wide=True,
+                          note=LONG_SUBSCRIBE_CUE if subscribe_prompt else "",
+                          level="QuizLab")
 
 
 def render_long_countdown_overlay(countdown):
-    image = Image.new("RGBA", (1000, 220), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    _centered_text(draw, "TIEMPO PARA PENSAR", app.get_font(24), 500, 36, (204, 139, 255, 255))
-    number = str(max(0, math.ceil(countdown)))
-    draw.ellipse((456, 58, 544, 146), fill=(30, 11, 58, 238), outline=(139, 53, 191, 255), width=4)
-    _centered_text(draw, number, app.get_font(48), 500, 102, (246, 249, 255, 255))
-    draw.rounded_rectangle((80, 176, 920, 200), radius=12, fill=(48, 24, 72, 238))
-    progress = min(1.0, max(0.0, (LONG_THINK_SECONDS - countdown) / LONG_THINK_SECONDS))
-    if progress:
-        draw.rounded_rectangle((80, 176, 80 + int(840 * progress), 200), radius=12, fill=(198, 68, 255, 255))
-    return image
+    return showcase.clock(countdown, wide=True)
 
 
 def encode_long_hook(hook_text, topic, output_path, audio_path, difficulty):

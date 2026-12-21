@@ -7,3 +7,4 @@ __pycache__/
 static/videos/*
 !static/videos/.gitkeep
 data/question_history.json
+data/studio/

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio Shorts · QuizLab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1180px;background:#0a101d;color:#edf2ff;font:16px/1.5 system-ui}a,b{color:#73efcf}a{text-decoration:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #293549;padding-bottom:18px}h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.05em;margin:28px 0 0}p,small,label{color:#b4c3db}main{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:24px}section,form{padding:24px;background:#121c2d;border:1px solid #273650;border-radius:22px}form{align-self:start}h2{font-size:18px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}label{font-size:14px}input:not([type=checkbox]),select,textarea,button{display:block;width:100%;margin-top:5px;border-radius:10px;border:1px solid #364866;padding:11px;background:#0a1221;color:white;font:inherit}input{accent-color:#77efd1}button{background:#75efcf;color:#091c24;font-weight:750;border:none;cursor:pointer;margin-top:18px}button:disabled{opacity:.55}video,#empty{display:block;width:min(100%,290px);aspect-ratio:9/16;margin:16px auto;border-radius:18px;background:#060b14}#empty{display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 85% 20%,#4750a9,transparent 58%),linear-gradient(140deg,#231849,#111a38)}#empty b{font-size:56px}#msg{color:#ffd681;white-space:pre-line}textarea{font:14px/1.6 system-ui}li{margin:12px 0;overflow-wrap:anywhere}#review label{display:block;margin:15px 0}[hidden]{display:none!important}@media(max-width:780px){main{grid-template-columns:1fr}body{padding:12px}section,form{padding:16px}.fields>*{min-width:0}}
+</style>
+<header><a href="/">← QUIZLAB</a><small>ESTUDIO &nbsp; / &nbsp; 9:16</small></header>
+<h1>Estudio Shorts</h1><p>Prepara el reto, revisa las soluciones y descarga el vídeo.</p>
+<main><form id="config">
+<h2><b>01</b> &nbsp; Contenido</h2>
+<div class="fields">
+<label>Tema<select name="topic">{% for k,v in topics.items() %}<option value="{{k}}">{{v[0]}}</option>{% endfor %}</select></label>
+<label>Idioma<select name="lang"><option value="es">Español</option><option value="en">English</option></select></label>
+<label>Preguntas<input type="number" name="count" required min="1" max="10" value="3"></label>
+<label>Dificultad<select name="level"><option value="auto">Progresiva</option><option value="0">Fácil</option><option value="1">Media</option><option value="2">Difícil</option></select></label>
+<label>Opciones<select name="options"><option>3</option><option>4</option></select></label>
+<label>Tiempo de respuesta (s)<input name="seconds" type="number" required min="3" max="12" value="5"></label>
+<label>Explicación (s)<input name="hold" type="number" required min="3" max="9" value="4"></label>
+<label>Total objetivo (s)<input id="total" type="number" min="10" max="180" value="31"></label>
+</div>
+<h2><b>02</b> &nbsp; Dirección visual</h2>
+<div class="fields">
+<label>Estilo<select name="style">{% for s in styles %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Tipografía<select name="font"><option value="sans">Sans</option><option value="serif">Serif</option></select></label>
+<label>Acento<input name="color" placeholder="#a8f4ff" pattern="#[a-fA-F0-9]{6}"></label>
+<label>Fondo<input name="bg" placeholder="#191347" pattern="#[a-fA-F0-9]{6}"></label>
+<label>Entrada<select name="motion"><option value="fade">Fundido</option><option value="slide">Deslizar</option><option value="none">Corte</option></select></label>
+<label><input name="images" type="checkbox" checked> Pistas visuales</label>
+</div>
+<h2><b>03</b> &nbsp; Sonido</h2>
+<div class="fields"><label><input name="music" type="checkbox"> Pulso musical propio</label><label><input name="sound" type="checkbox" checked> Reloj y acierto</label><label><input name="voice" type="checkbox"> Voz en línea</label></div>
+<small>La voz envía el guion a Edge TTS. Verifica los permisos de uso comercial antes de activarla. Los colores vacíos usan la paleta del estilo.</small>
+<button>Generar vista previa</button>
+</form>
+<section><div class="row"><h2>Monitor</h2><small>1080 × 1920 · 30 fps</small></div>
+<div id="empty"><b>Q</b><span id="summary"></span></div>
+<video hidden controls playsinline></video>
+<p id="msg" role="status"></p>
+<div id="review" hidden>
+<h2>Control de calidad</h2><p id="checks"></p><ol></ol>
+<label>Título, descripción y créditos<textarea rows="7"></textarea></label>
+<small>Copia estos datos al publicar. Para sustituir preguntas vuelve a generar. Revisa si el vídeo aporta algo distinto a tu canal.</small>
+<label>Público<select id="audience"><option value="">Selecciona el público</option><option value="general">General</option><option value="kids">Dirigido a niños</option></select></label>
+<p>Configura el público en YouTube. Declara las alteraciones o creaciones sintéticas realistas cuando corresponda. No se garantiza monetización.</p>
+<label><input type="checkbox" id="approved"> He visto el vídeo y comprobado fuentes, derechos, originalidad, título, legibilidad, zonas seguras, audio y normas comunitarias.</label>
+<button id="download">Aprobar y descargar MP4</button></div></section></main>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), f=form.elements, player=$('video'), msg=$('#msg'), total=$('#total');
+let id;
+function reset(){
+ id=null; player.pause(); player.hidden=true; $('#empty').hidden=false; $('#review').hidden=true;
+ $('#approved').checked=false; $('#audience').value=''; msg.textContent='';
+ total.value=4+Number(f.count.value)*(Number(f.seconds.value)+Number(f.hold.value));
+ $('#summary').textContent=f.namedItem('style').value+' · '+total.value+' s';
+}
+form.oninput=e=>{if(e.target!==total)reset()};
+total.onchange=()=>{
+ const per=Math.max(6,Math.min(21,Math.round((total.value-4)/Math.max(1,f.count.value))));
+ f.seconds.value=Math.max(3,Math.min(12,per-f.hold.value));f.hold.value=per-f.seconds.value;reset();
+};
+reset();
+async function post(url,body){
+ const res=await fetch('/studio/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!res.ok)throw Error((await res.json()).error);return res;
+}
+form.onsubmit=async e=>{
+ e.preventDefault();reset();
+ const data=Object.fromEntries(new FormData(form));
+ for(const k of ['count','seconds','hold','options'])data[k]=Number(data[k]);
+ for(const k of ['images','voice','music','sound'])data[k]=f[k].checked;
+ for(const el of f)el.disabled=true;
+ msg.textContent='Componiendo el MP4 y comprobando las escenas…';
+ try{
+ const r=await (await post('preview',data)).json();id=r.id;
+ player.src='/studio/'+id;player.hidden=false;$('#empty').hidden=true;$('#review').hidden=false;
+ $('#checks').textContent='H.264 + AAC · '+r.duration.toFixed(2)+' s · Formato, duración, ajuste de texto e historial comprobados.';
+ $('textarea').value=r.title+'\n\n'+r.description;
+ $('ol').replaceChildren(...r.questions.map(q=>{
+ const li=document.createElement('li');li.textContent=q.prompt+' → '+q.answer+' · '+q.note+' ';
+ if(q.source){const a=document.createElement('a');a.textContent='Fuente ↗';a.href=q.source;a.target='_blank';a.rel='noopener';li.append(a)}
+ return li}));
+ msg.textContent='Vista previa lista';
+ }catch(err){msg.textContent=err.message}finally{for(const el of f)el.disabled=false}
+};
+$('#download').onclick=async()=>{
+ try{
+ const res=await post(id,{approved:$('#approved').checked,audience:$('#audience').value});
+ const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download='QuizLab-'+id.slice(0,8)+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg.textContent='Exportación registrada';
+ }catch(err){msg.textContent=err.message}
+};
+</script></html>

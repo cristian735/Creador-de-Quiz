@@ -1,6 +1,16 @@
 # QuizLab
 
-Aplicación local que genera vídeos verticales tipo YouTube Shorts para 3º de ESO. El resultado es un MP4 de 1080 × 1920, H.264 y 30 fps, con gancho inicial de 3,5 segundos, voz neural en español, fondo violeta neón, cinco segundos para pensar con un tic cada segundo y barra continua, y 3,5 segundos para revelar cada respuesta con una campanilla. Al revelar la pregunta 2, la escena dura 3,5 segundos más y la voz pide like y suscripción. El preset de cinco preguntas dura aproximadamente 49,5 segundos contando el gancho.
+## Estudio Shorts
+
+Abre [Estudio Shorts](http://127.0.0.1:5000/studio) tras iniciar o reiniciar el servidor. Configura el reto y pulsa **Generar vista previa**. El total se redondea al tiempo viable más próximo por pregunta. Revisa el MP4 y los créditos, selecciona el público y confirma la revisión para descargar. El público y el texto de publicación se trasladan manualmente a la plataforma. No se publica automáticamente.
+
+El estudio ofrece cálculo, orden planetario según [NASA](https://science.nasa.gov/solar-system/planets/), banderas del catálogo local y mezcla en español o inglés. Usa plantillas y operaciones locales. No necesita claves ni IA generativa. La voz opcional requiere Internet. Los niveles son orientativos. Los bancos son finitos y los temas pueden agotarse. El historial de exportaciones se guarda en `data/studio/history.sqlite`. Los borradores de más de 24 horas se limpian al generar otro. La aprobación controla el botón de descarga, aunque la previsualización ya contiene el MP4 completo.
+
+Consulta [referencias y límites del análisis](REFERENCIAS.md). El control técnico no sustituye la verificación humana de derechos, respuestas, originalidad, audio y superposiciones en cada plataforma. Las modalidades anteriores siguen disponibles por separado y conservan sus propios controles.
+
+## Modalidades anteriores
+
+Aplicación local que genera vídeos verticales tipo YouTube Shorts para 3º de ESO. El resultado es un MP4 de 1080 × 1920, H.264 y 30 fps, con gancho inicial de 3,5 segundos, voz neural en español, fondo radial azul y tipografía con contorno, cinco segundos para pensar con un tic cada segundo y barra continua, y 3,5 segundos para revelar cada respuesta con una campanilla. Al revelar la pregunta 2, la escena dura 3,5 segundos más y la voz pide like y suscripción. El preset de cinco preguntas dura aproximadamente 49,5 segundos contando el gancho.
 
 ## Diseño del vídeo
 
@@ -8,9 +18,7 @@ Se han estudiado patrones, sin copiar sus diseños: [Kahoot!](https://kahoot.com
 
 Cuando la pregunta describe una entidad visible, como una ciudad, país, río, estrecho, planeta, animal o monumento, la aplicación consulta Wikipedia y Wikimedia Commons. También tiene asociaciones directas para preguntas conocidas y evita imágenes en temas abstractos como gramática o reglas científicas sin representación clara. Solo se descarga una fotografía si está identificada como dominio público o CC0 y procede de los servidores oficiales de Wikimedia. El vídeo no imprime esa fuente sobre la imagen; el juego interactivo sí muestra el crédito. Consulta la [información de reutilización de Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia). Si falta conexión, no existe una correspondencia fiable o la licencia no es compatible, el vídeo utiliza el fondo temático sin una fotografía potencialmente engañosa.
 
-El generador incluye tres niveles: **Fácil para 3º ESO**, **Medio para 4º ESO** y **Difícil para 1º Bachillerato**. La clasificación del banco offline usa subtemas y conceptos de esos niveles; con OpenAI, el nivel se indica directamente al modelo. Matemáticas no usa OpenAI: genera operaciones de cálculo mental con respuesta exacta en local (Fácil: sumas, restas, tablas y divisiones exactas; Medio: porcentajes, cuadrados y ecuaciones sencillas; Difícil: potencias, raíces y cálculos con paréntesis o variaciones de precio). Esta graduación toma como referencia el [Real Decreto 217/2022 de ESO](https://www.boe.es/buscar/act.php?id=BOE-A-2022-4975) y el currículo oficial de Bachillerato; debe revisarse si se añade contenido nuevo. El resultado es un vídeo, no un juego interactivo: las respuestas del espectador y su puntuación no pueden registrarse en el MP4.
 
-**Vídeo largo** genera un MP4 horizontal de 1920 × 1080 con 50 preguntas de Historia, Geografía, Biología, Lengua o Matemáticas. Mezcla general incluye 10 por materia. Se usan bancos locales y cálculo generado, sin clave de OpenAI. El gancho anuncia la dificultad y la materia en 6 segundos. Cada pregunta tiene 5 segundos para pensar y 3 de respuesta. Tras las preguntas 15, 30 y 45 se añade una pausa para pedir el like y la suscripción.
 
 En **Crear vídeo** se puede elegir entre los mismos ocho tipos que en el juego, incluidos verdadero o falso y los formatos visuales. Los catálogos de fotografías, lugares y animales son fijos y no varían con la dificultad. Banderas sí cambia: el nivel fácil muestra banderas conocidas como pregunta, el medio mezcla preguntas y respuestas, y el difícil usa banderas parecidas como opciones. Los formatos visuales cargan 20 fotos y 85 banderas de dominio público o CC0 desde `static/quiz/`. Las fuentes, autores y licencias están en `data/visuals.json`. Preguntas con imágenes usa un banco local por asignatura vinculado a las fotos. En los modos de identificación solo se usa la pista si el archivo no se puede cargar.
 
@@ -46,13 +54,8 @@ Creador de quiz/
    pip install -r requirements.txt
    ```
 
-4. Opcionalmente, configura una clave de OpenAI para generar preguntas nuevas. Sin esta variable se utiliza el banco offline incluido:
 
-   ```powershell
-   $env:API_KEY = "tu-clave-de-OpenAI"
-   ```
-
-   El modelo se puede cambiar mediante `OPENAI_MODEL`; por defecto se usa `gpt-4o-mini`. La clave solo se lee en el backend.
+4. El contenido se genera en local. La narración de los modos anteriores requiere Internet.
 
 5. Arranca el servidor:
 
@@ -72,8 +75,5 @@ Creador de quiz/
 ## Notas
 
 - `imageio-ffmpeg` proporciona el ejecutable FFmpeg utilizado para renderizar; no hace falta instalarlo por separado.
-- `edge-tts` necesita conexión a internet para sintetizar la voz. La generación de preguntas sí funciona sin clave ni conexión a OpenAI.
-- Si OpenAI no está disponible o devuelve una respuesta inválida, la aplicación recurre automáticamente al banco local.
-- Las preguntas usadas se guardan en `data/question_history.json`; las siguientes generaciones evitan repetirlas. Sin API, el banco local tiene 20 preguntas por asignatura y vuelve a rotar al agotarse; cada materia dispone de 30 subtemas para orientar la variedad cuando se usa OpenAI.
 - Los vídeos se guardan en `static/videos/` y se sirven desde la propia aplicación.
-- El render usa `static/quiz_background.png` como fondo en todas las escenas y lo ajusta a 9:16 sin deformarlo. Si ese archivo no existe, usa el fondo generado integrado.
+- El estilo Órbita admite una imagen propia en `static/quiz_background.png`, integrada en el fondo vertical.
