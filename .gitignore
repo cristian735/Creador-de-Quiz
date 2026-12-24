@@ -8,3 +8,5 @@ static/videos/*
 !static/videos/.gitkeep
 data/question_history.json
 data/studio/
+data/quiz_*/
+data/lab/

@@ -61,7 +61,7 @@ def encode_long_hook(hook_text, topic, output_path, audio_path, difficulty):
     frame_count = 60
     spoken = app.audio_duration(audio_path)
     tempo = tempo_to_fit(spoken, LONG_HOOK_SECONDS)
-    with tempfile.TemporaryDirectory(prefix="quiz_long_hook_") as temporary_directory:
+    with tempfile.TemporaryDirectory(prefix="quiz_long_hook_", dir=output_path.parent) as temporary_directory:
         frames_dir = Path(temporary_directory)
         for frame_index in range(frame_count):
             progress = frame_index / (frame_count - 1)
@@ -80,7 +80,8 @@ def encode_long_hook(hook_text, topic, output_path, audio_path, difficulty):
 def encode_long_countdown(question_image, output_path, tick_path, audio_path):
     frame_rate = 30
     frame_count = int(frame_rate * LONG_THINK_SECONDS)
-    background = tempfile.NamedTemporaryFile(prefix="quiz_long_count_", suffix=".png", delete=False)
+    background = tempfile.NamedTemporaryFile(prefix="quiz_long_count_", suffix=".png", delete=False,
+                                            dir=output_path.parent)
     background_path = Path(background.name)
     background.close()
     question_image.save(background_path)
@@ -99,7 +100,7 @@ def encode_long_countdown(question_image, output_path, tick_path, audio_path):
         "-r", "30", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-shortest", str(output_path),
     ]
-    error_output = tempfile.TemporaryFile()
+    error_output = tempfile.TemporaryFile(dir=output_path.parent)
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=error_output)
     try:
         for frame_index in range(frame_count):
@@ -126,7 +127,7 @@ def build_long_video(job_id, difficulty, voice, topic=LONG_TOPIC):
         app.update_job(job_id, status="processing", progress=2, message=f"Preparando 50 preguntas de {topic}...")
         questions = long_questions(topic, difficulty)
         final_path = app.VIDEO_DIR / f"{job_id}.mp4"
-        with tempfile.TemporaryDirectory(prefix=f"quiz_long_{job_id}_") as temporary_directory:
+        with tempfile.TemporaryDirectory(prefix=f"quiz_long_{job_id}_", dir=app.RENDER_DIR) as temporary_directory:
             work_dir = Path(temporary_directory)
             ticks = work_dir / "ticks.wav"
             chime = work_dir / "chime.wav"

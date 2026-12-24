@@ -1,0 +1,5 @@
+{% for group, names in topic_groups.items() %}
+<optgroup label="{{ group }}" data-extra>
+  {% for name in names %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+</optgroup>
+{% endfor %}

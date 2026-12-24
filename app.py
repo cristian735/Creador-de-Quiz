@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 
 import edge_tts
 import showcase
+import temas
 import imageio_ffmpeg
 from flask import Flask, jsonify, render_template, request, send_from_directory
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -27,6 +28,7 @@ from quiz_content import LOCAL_URLS, add_relevant_images, build_visual_quiz, ill
 
 
 BASE_DIR = Path(__file__).resolve().parent
+RENDER_DIR = BASE_DIR / "data"
 VIDEO_DIR = BASE_DIR / "static" / "videos"
 QUESTIONS_FILE = BASE_DIR / "data" / "questions.json"
 QUESTION_HISTORY_FILE = BASE_DIR / "data" / "question_history.json"
@@ -40,8 +42,9 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 QUESTION_HISTORY_LOCK = threading.Lock()
 MATH_TOPIC = "Matemáticas"
-SUBSCRIBE_CUE = "Si te gusta este contenido, dale like y suscríbete."
+SUBSCRIBE_CUE = "Si te gusta, suscríbete."
 TOPICS = ("Mezcla general", "Historia", "Geografía", "Biología", "Lengua", MATH_TOPIC)
+ALL_TOPICS = TOPICS + tuple(temas.TOPICS)
 QUESTION_IMAGE_PAGES = {
     "¿Qué estrecho separa Europa de África?": "Estrecho de Gibraltar",
     "¿Qué cordillera atraviesa gran parte de América del Sur?": "Cordillera de los Andes",
@@ -77,12 +80,10 @@ DIFFICULTY_LEVELS = {
     "dificil": "Difícil · 1º de Bachillerato",
 }
 
-def make_hook_text(topic, count, difficulty, style="clasico"):
-    level_name = DIFFICULTY_LEVELS[difficulty].split(" · ")[0].lower()
-    subject = "cultura general" if topic == "Mezcla general" else topic
-    if style in VISUAL_STYLES and style != "banderas":
-        return f"{count} preguntas sobre {subject}"
-    return f"{count} preguntas nivel {level_name} sobre {subject}"
+def make_hook_text(count):
+    return f"¡Última pregunta! ¿Harás {count} de {count}?"
+
+
 TOPIC_SUBTOPICS = {
     "Historia": (
         "monumentos históricos", "personajes olvidados", "inventos históricos", "civilizaciones antiguas", "guerras clave", "exploradores", "archivos y descubrimientos", "costumbres antiguas",
@@ -436,6 +437,21 @@ def generate_questions(topic, count, subtopics=None, random_seed=None, answer_hi
     subtopics = subtopics or random.sample(list(TOPIC_SUBTOPICS.get(topic, SUBTOPICS)), 3)
     if difficulty not in DIFFICULTY_LEVELS:
         difficulty = "medio"
+    if topic in temas.TOPICS:
+        with QUESTION_HISTORY_LOCK:
+            used = load_question_history()
+            if topic == temas.SURPRISE:
+                keys = {f"tema:{name}:{left}" for name,(pairs,_,_) in temas.BANKS.items()
+                        for left,_ in pairs}
+                if len(keys-used) < count:
+                    used.difference_update(keys)
+            questions = temas.classic(topic, count, difficulty, used)
+            prefix = f"tema:{topic}:"
+            if any(q["key"] in used for q in questions):
+                used = {key for key in used if not key.startswith(prefix)}
+            used.update(q["key"] for q in questions)
+            save_question_history(used)
+        return questions, "offline"
     if topic == MATH_TOPIC:
         return generate_math_questions(count, difficulty), "calculo"
     return fallback_questions(topic, count, subtopics, difficulty), "offline"
@@ -573,8 +589,22 @@ def draw_centered_lines(draw, lines, font, center_x, top, fill, line_gap=12):
     return y
 
 
-def render_hook_card(hook_text, topic="Mezcla general", animation_progress=1.0, difficulty="medio"):
-    return showcase.intro("QuizLab", hook_text, "¿Cuántas acertarás?", progress=animation_progress)
+def render_hook_card(topic, count, remaining):
+    return showcase.final_hook(topic, count, remaining)
+
+
+def reveal_note(question, index, total, subscribe):
+    if index == total - 1:
+        return f"¿Cuántas de {total} acertaste?"
+    if subscribe:
+        return SUBSCRIBE_CUE
+    if question.get("explanation"):
+        return question["explanation"]
+    if index == 0:
+        return "Si acertaste, suma un punto"
+    if (index + 1) * 2 == total:
+        return "¡Mitad del reto! ¿Cuántas llevas?"
+    return f"¿Llevas {index + 1} de {index + 1}?"
 
 
 def render_question_card(question, index, total, countdown=None, answer_reveal=False,
@@ -583,11 +613,11 @@ def render_question_card(question, index, total, countdown=None, answer_reveal=F
     image = showcase.card(question.get("topic","QuizLab"), question["question"],
                           question["options"], question["answer"], index, total,
                           answer_reveal, question_image, option_images,
-                          "¡Acierto!  ·  Dale like y suscríbete" if subscribe_prompt else "",
+                          reveal_note(question, index, total, subscribe_prompt) if answer_reveal else "",
                           level=level, seconds=None)
     if countdown is not None and not answer_reveal:
         overlay = render_countdown_overlay(countdown)
-        image.paste(overlay,(100,1450),overlay)
+        image.paste(overlay,(100,1420),overlay)
     return image
 
 
@@ -596,14 +626,14 @@ def render_countdown_overlay(countdown):
 
 
 def run_ffmpeg(command):
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, encoding="utf8", errors="replace", check=False)
     if result.returncode:
         raise RuntimeError(result.stderr[-1800:] or "FFmpeg no pudo completar el render.")
 
 
 def audio_duration(audio_path):
     probe = [imageio_ffmpeg.get_ffmpeg_exe(), "-i", str(audio_path), "-f", "null", "-"]
-    result = subprocess.run(probe, capture_output=True, text=True, check=False)
+    result = subprocess.run(probe, capture_output=True, encoding="utf8", errors="replace", check=False)
     match = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", result.stderr)
     if not match:
         raise RuntimeError("No se pudo determinar la duración de la locución.")
@@ -612,10 +642,16 @@ def audio_duration(audio_path):
 
 
 async def synthesize(text, output_path, voice):
-    await edge_tts.Communicate(text, voice).save(str(output_path))
+    try:
+        await asyncio.wait_for(edge_tts.Communicate(text, voice).save(str(output_path)), 25)
+    except TimeoutError as exc:
+        raise RuntimeError("La voz en línea no respondió en 25 s. Revisa la conexión.") from exc
 
 
 async def synthesize_question_pair(question_text, question_path, answer_text, answer_path, voice):
+    if not question_text:
+        await synthesize(answer_text, answer_path, voice)
+        return
     await asyncio.gather(
         synthesize(question_text, question_path, voice),
         synthesize(answer_text, answer_path, voice),
@@ -630,10 +666,10 @@ def write_wave(path, samples, sample_rate=44100):
         audio_file.writeframes(b"".join(struct.pack("<h", sample) for sample in samples))
 
 
-def create_countdown_ticks(path):
+def create_countdown_ticks(path, seconds=5):
     sample_rate = 44100
-    samples = [0] * (sample_rate * 5)
-    for tick_index in range(5):
+    samples = [0] * (sample_rate * seconds)
+    for tick_index in range(seconds):
         start = int((tick_index + 0.08) * sample_rate)
         duration = int(0.12 * sample_rate)
         frequency = 1450 + tick_index * 130
@@ -673,27 +709,25 @@ def atempo_filter(tempo):
     return ",".join(filters)
 
 
-def encode_hook_scene(hook_text, topic, output_path, audio_path, difficulty="medio"):
-    keyframe_rate = 30
-    keyframe_count = 106
-    with tempfile.TemporaryDirectory(prefix="quiz_hook_frames_") as temporary_directory:
-        frames_dir = Path(temporary_directory)
-        for frame_index in range(keyframe_count):
-            progress = frame_index / (keyframe_count - 1)
-            frame_path = frames_dir / f"hook_{frame_index:02d}.png"
-            render_hook_card(hook_text, topic, progress, difficulty).save(frame_path)
-
-        run_ffmpeg([
-            imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-framerate", str(keyframe_rate),
-            "-i", str(frames_dir / "hook_%02d.png"), "-i", str(audio_path),
-            "-t", "3.5", "-vf", "fps=30,format=yuv420p", "-r", "30",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
-            "-af", "apad,atrim=duration=3.5", str(output_path),
-        ])
+def encode_hook_scene(topic, count, output_path, audio_path):
+    seconds = showcase.HOOK_SECONDS
+    for step in range(seconds):
+        render_hook_card(topic, count, seconds-step).save(output_path.parent / f"hook_{step}.png")
+    tempo = max(1.0, audio_duration(audio_path) / (seconds - 0.1))
+    run_ffmpeg([
+        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-framerate", "1",
+        "-i", str(output_path.parent / "hook_%d.png"), "-i", str(audio_path),
+        "-t", str(seconds), "-vf", "fps=30,format=yuv420p", "-r", "30",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+        "-af", f"{atempo_filter(tempo)},apad,atrim=duration={seconds}", str(output_path),
+    ])
 
 
-def encode_audio_scene(image_path, audio_path, output_path, duration, tempo=1.0, sound_effect_path=None):
+def encode_audio_scene(image_path, audio_path, output_path, duration, tempo=1.0, sound_effect_path=None,
+                       reveal_motion=False):
+    duration = math.ceil(duration * 30) / 30
+    vf = (showcase.REVEAL_MOTION + "," if reveal_motion else "") + "format=yuv420p"
     command = [
         imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loop", "1", "-framerate", "30", "-i", str(image_path),
         "-i", str(audio_path),
@@ -701,7 +735,7 @@ def encode_audio_scene(image_path, audio_path, output_path, duration, tempo=1.0,
     if sound_effect_path is not None:
         command.extend(["-i", str(sound_effect_path)])
     command.extend([
-        "-t", f"{duration:.3f}", "-vf", "format=yuv420p", "-r", "30",
+        "-t", f"{duration:.3f}", "-vf", vf, "-r", "30",
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-c:a", "aac", "-b:a", "128k",
         "-ar", "44100", "-ac", "2",
     ])
@@ -719,65 +753,30 @@ def encode_audio_scene(image_path, audio_path, output_path, duration, tempo=1.0,
     run_ffmpeg(command)
 
 
-def encode_countdown_scene(question_image, output_path, tick_path, audio_path=None, audio_tempo=1.0):
-    frame_rate = 30
-    frame_count = frame_rate * 5
-    temporary_background_path = None
-    if isinstance(question_image, Image.Image):
-        background_file = tempfile.NamedTemporaryFile(prefix="quiz_countdown_", suffix=".png", delete=False)
-        temporary_background_path = Path(background_file.name)
-        background_file.close()
-        question_image.save(temporary_background_path)
-        background_path = temporary_background_path
-    else:
-        background_path = Path(question_image)
-
+def encode_countdown_scene(question_image, output_path, tick_path, clock_frames, audio_path=None):
+    background = output_path.with_suffix(".png")
+    question_image.save(background)
     command = [
-        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loop", "1", "-framerate", str(frame_rate),
-        "-i", str(background_path), "-f", "rawvideo", "-pixel_format", "rgba",
-        "-video_size", "800x400", "-framerate", str(frame_rate), "-i", "-",
+        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loop", "1", "-framerate", "30",
+        "-i", str(background), "-framerate", "30", "-i", str(clock_frames),
+        "-i", str(tick_path),
     ]
     if audio_path is None:
-        command.extend(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"])
+        audio = "[2:a]volume=0.42[aout]"
     else:
         command.extend(["-i", str(audio_path)])
-    command.extend(["-i", str(tick_path)])
-    voice_filter = f"{atempo_filter(audio_tempo)},apad,atrim=duration=5,asetpts=N/SR/TB"
-    filter_graph = (
-        "[0:v][1:v]overlay=100:1450:shortest=1,format=yuv420p[v];"
-        f"[2:a]{voice_filter}[voice];[3:a]volume=0.42[ticks];"
-        "[voice][ticks]amix=inputs=2:duration=first:dropout_transition=0,"
-        "alimiter=limit=0.95[aout]"
-    )
+        audio = (
+            "[3:a]apad,atrim=duration=5,asetpts=N/SR/TB[voice];[2:a]volume=0.42[ticks];"
+            "[voice][ticks]amix=inputs=2:duration=first:dropout_transition=0,"
+            "alimiter=limit=0.95[aout]"
+        )
     command.extend([
-        "-filter_complex", filter_graph,
-        "-map", "[v]", "-map", "[aout]", "-frames:v", str(frame_count), "-t", "5",
+        "-filter_complex", "[0:v][1:v]overlay=100:1420:shortest=1,format=yuv420p[v];" + audio,
+        "-map", "[v]", "-map", "[aout]", "-t", "5",
         "-r", "30", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
-        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(output_path),
     ])
-    command.extend(["-shortest", str(output_path)])
-    error_output = tempfile.TemporaryFile()
-    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=error_output)
-    try:
-        for frame_index in range(frame_count):
-            remaining = 5.0 * (frame_count - 1 - frame_index) / (frame_count - 1)
-            frame = render_countdown_overlay(remaining)
-            process.stdin.write(frame.tobytes())
-        process.stdin.close()
-        return_code = process.wait()
-        error_output.seek(0)
-        error_text = error_output.read().decode("utf-8", errors="replace")
-        if return_code:
-            raise RuntimeError(error_text[-1800:] or "FFmpeg no pudo completar la cuenta atrás.")
-    except Exception:
-        if process.poll() is None:
-            process.kill()
-            process.wait()
-        raise
-    finally:
-        error_output.close()
-        if temporary_background_path is not None:
-            temporary_background_path.unlink(missing_ok=True)
+    run_ffmpeg(command)
 
 
 QUIZ_STYLES = ("clasico", "general", "imagenes", "fotos", "lugares", "animales", "banderas", "verdadero")
@@ -787,6 +786,8 @@ STYLE_TOPICS = {"general": "Mezcla general", "lugares": "Geografía", "banderas"
 
 def questions_for_style(style, topic, count, difficulty="medio", subtopics=None, random_seed=None, answer_history=None):
     topic = STYLE_TOPICS.get(style, topic)
+    if style == "imagenes" and topic in temas.TOPICS:
+        raise ValueError("Selecciona Clásico o Verdadero o falso para este tema.")
     if style == "imagenes":
         return illustrated_questions(topic, count, difficulty), "catalogo"
     if style in VISUAL_STYLES:
@@ -876,54 +877,55 @@ def prepare_video_visuals(question, style):
     return question, question_image, option_images
 
 
-def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, answer_history=None, difficulty="medio", style="clasico"):
+def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, answer_history=None, difficulty="medio", style="clasico", *, library=None):
     try:
         update_job(job_id, status="processing", progress=4, message="Generando preguntas...")
         topic = STYLE_TOPICS.get(style, topic)
         questions, source = questions_for_style(style, topic, count, difficulty, subtopics, random_seed, answer_history)
-        update_job(job_id, source=source, progress=12, message="Preparando locución en español...")
+        narrated = voice != "none"
+        update_job(job_id, source=source, progress=12, message="Preparando el reloj y el sonido...")
         final_path = VIDEO_DIR / f"{job_id}.mp4"
         segments = []
-        with tempfile.TemporaryDirectory(prefix=f"quiz_{job_id}_") as temporary_directory:
+        with tempfile.TemporaryDirectory(prefix=f"quiz_{job_id}_", dir=RENDER_DIR) as temporary_directory:
             work_dir = Path(temporary_directory)
             countdown_ticks = work_dir / "countdown_ticks.wav"
             answer_chime = work_dir / "answer_chime.wav"
-            hook_text = make_hook_text(topic, count, difficulty, style)
-            hook_difficulty = None if style in VISUAL_STYLES and style != "banderas" else difficulty
-            hook_image = work_dir / "hook.png"
-            hook_audio = work_dir / "hook.mp3"
-            hook_segment = work_dir / "hook.mp4"
-            render_hook_card(hook_text, topic, 1.0, hook_difficulty).save(hook_image)
-            asyncio.run(synthesize(hook_text, hook_audio, voice))
-            encode_hook_scene(hook_text, topic, hook_segment, hook_audio, hook_difficulty)
-            segments = [hook_segment]
+            clock_frames = showcase.save_clock_frames(work_dir, 5)
             create_countdown_ticks(countdown_ticks)
             create_answer_chime(answer_chime)
+            silence = work_dir / "silence.wav"
+            if not narrated:
+                write_wave(silence, [0] * 4410)
             for index, question in enumerate(questions):
+                if index and index == count - 1:
+                    hook_audio = work_dir / ("hook.mp3" if narrated else "hook.wav")
+                    hook_segment = work_dir / "hook.mp4"
+                    if narrated:
+                        asyncio.run(synthesize(make_hook_text(count), hook_audio, voice))
+                    else:
+                        create_countdown_ticks(hook_audio, showcase.HOOK_SECONDS)
+                    encode_hook_scene(topic, count, hook_segment, hook_audio)
+                    segments.append(hook_segment)
+
                 answer_text = question["options"].get(question["answer"])
                 question, question_image, option_images = prepare_video_visuals(question, style)
-                if style in ("clasico", "general", "verdadero") and topic != MATH_TOPIC:
+                if style in ("clasico", "general", "verdadero") and topic != MATH_TOPIC and topic not in temas.TOPICS:
                     question_image = find_question_image(question["question"], answer_text)
-                fixed_five_question_video = count == 5
-                question_text = question["question"] if fixed_five_question_video else f"Pregunta {index + 1}. {question['question']}"
-                if not fixed_five_question_video:
-                    question_text += " " + " ".join(
-                        f"Opción {letter}: {text}." for letter, text in question["options"].items()
-                        if not option_images
-                    )
+                question_text = question["question"] if index and narrated else ""
                 answer_text = f"Correcta: {question['answer']}, {question['options'][question['answer']]}!"
                 show_subscribe = index == 1 and count >= 3
                 if show_subscribe:
                     answer_text = f"{answer_text} {SUBSCRIBE_CUE}"
                 question_audio = work_dir / f"question_{index:02d}.mp3"
-                answer_audio = work_dir / f"answer_{index:02d}.mp3"
-                asyncio.run(
-                    synthesize_question_pair(question_text, question_audio, answer_text, answer_audio, voice)
-                )
-                question_audio_duration = audio_duration(question_audio)
-                use_countdown_voice = fixed_five_question_video and (style == "clasico" or question_audio_duration <= 5)
-                if not use_countdown_voice:
-                    question_duration = max(question_audio_duration + 0.15, 2.0)
+                answer_audio = work_dir / f"answer_{index:02d}.mp3" if narrated else silence
+                if narrated:
+                    asyncio.run(
+                        synthesize_question_pair(question_text, question_audio, answer_text, answer_audio, voice)
+                    )
+                question_audio_duration = audio_duration(question_audio) if question_text else 0
+                use_countdown_voice = 0 < question_audio_duration <= 5
+                if question_audio_duration > 5:
+                    question_duration = question_audio_duration + 0.15
                     question_frame_path = work_dir / f"question_{index:02d}.png"
                     render_question_card(question, index, count, question_image=question_image, option_images=option_images).save(question_frame_path)
                     question_segment = work_dir / f"question_{index:02d}.mp4"
@@ -931,13 +933,12 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
                     segments.append(question_segment)
 
                 countdown_segment = work_dir / f"countdown_{index:02d}.mp4"
-                question_tempo = 1.0
                 encode_countdown_scene(
                     render_question_card(question, index, count, question_image=question_image, option_images=option_images),
                     countdown_segment,
                     tick_path=countdown_ticks,
+                    clock_frames=clock_frames,
                     audio_path=question_audio if use_countdown_voice else None,
-                    audio_tempo=question_tempo,
                 )
                 segments.append(countdown_segment)
 
@@ -946,17 +947,14 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
                     question, index, count, answer_reveal=True, question_image=question_image, subscribe_prompt=show_subscribe, option_images=option_images
                 ).save(answer_image)
                 answer_segment = work_dir / f"answer_{index:02d}.mp4"
-                answer_tempo = 1.0
-                answer_duration = 3.5
-                if show_subscribe:
-                    answer_duration = max(7.0, audio_duration(answer_audio) + 0.25)
+                answer_duration = max(3.5, audio_duration(answer_audio) + 0.15) if narrated else 3.5
                 encode_audio_scene(
                     answer_image,
                     answer_audio,
                     answer_segment,
                     answer_duration,
-                    tempo=answer_tempo,
                     sound_effect_path=answer_chime,
+                    reveal_motion=True,
                 )
                 segments.append(answer_segment)
                 progress = 12 + int(78 * (index + 1) / count)
@@ -965,14 +963,22 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
             update_job(job_id, progress=94, message="Uniendo escenas y finalizando el MP4...")
             concat_file = work_dir / "segments.txt"
             concat_file.write_text(
-                "".join(f"file '{segment.as_posix()}'\n" for segment in segments), encoding="utf-8"
+                "".join(f"file '{segment.name}'\n" for segment in segments), encoding="utf-8"
             )
             final_command = [
-                imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file),
+                imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-f", "concat", "-i", str(concat_file),
                 "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart",
             ]
             final_command.append(str(final_path))
             run_ffmpeg(final_command)
+        try:
+            from laboratory import control
+            from studio_render import probe
+            if final_path.is_file():
+                control(job_id, dict(topic=topic, format=style, level=difficulty, voice=voice, skin="Pop"),
+                        [dict(prompt=q["question"],topic=q["topic"],answer=q["options"][q["answer"]]) for q in questions],probe(final_path)[0],library)
+        except Exception:
+            app.logger.exception("No se pudo registrar el control")
         correct_answers = [
             str(question["options"][question["answer"]]).strip()
             for question in questions
@@ -991,7 +997,7 @@ def build_video(job_id, topic, count, voice, subtopics=None, random_seed=None, a
 
 @app.get("/")
 def index():
-    return render_template("index.html", long_topics=TOPICS)
+    return render_template("index.html", long_topics=TOPICS, topic_groups=temas.GROUPS)
 
 
 @app.get("/api/design-preview.png")
@@ -1010,14 +1016,16 @@ def create_interactive_quiz():
     topic = data.get("topic", "Mezcla general")
     count = data.get("count", 5)
     style = data.get("style", "clasico")
+    if style == "imagenes" and isinstance(topic, str) and topic in temas.TOPICS:
+        return jsonify(error="Este tema está disponible en Clásico y Verdadero o falso."), 400
     difficulty = str(data.get("difficulty", "medio")).strip().casefold()
     if difficulty not in DIFFICULTY_LEVELS:
         difficulty = "medio"
-    if not isinstance(topic, str) or topic not in TOPICS or type(count) is not int or count not in (3, 5, 10) or style not in QUIZ_STYLES:
+    if not isinstance(topic, str) or topic not in ALL_TOPICS or type(count) is not int or count not in (3, 5, 10) or style not in QUIZ_STYLES:
         return jsonify(error="Selecciona un tema y una cantidad válidos."), 400
     try:
         questions, source = questions_for_style(style, topic, count, difficulty)
-        if style not in VISUAL_STYLES and style != "imagenes":
+        if style not in VISUAL_STYLES and style != "imagenes" and topic not in temas.TOPICS:
             questions = add_relevant_images(questions)
     except (ValueError, OSError) as error:
         app.logger.exception("No se pudo crear el quiz interactivo")
@@ -1035,6 +1043,8 @@ def start_generation():
     topic = str(data.get("topic", "Mezcla general"))
     voice = str(data.get("voice", "es-ES-ElviraNeural"))
     style = data.get("style", "clasico")
+    if style == "imagenes" and isinstance(topic, str) and topic in temas.TOPICS:
+        return jsonify(error="Este tema está disponible en Clásico y Verdadero o falso."), 400
     difficulty = str(data.get("difficulty", "medio")).strip().casefold()
     random_seed = str(data.get("random_seed", uuid.uuid4().hex[:12])).strip()[:80]
     answer_history = data.get("answer_history", [])
@@ -1043,13 +1053,13 @@ def start_generation():
     answer_history = [str(answer).strip()[:80] for answer in answer_history if str(answer).strip()][-40:]
     if count not in (3, 5, 10):
         return jsonify(error="Elige 3, 5 o 10 preguntas."), 400
-    if topic not in TOPICS:
+    if topic not in ALL_TOPICS:
         return jsonify(error="El tema seleccionado no es válido."), 400
     if style not in QUIZ_STYLES:
         return jsonify(error="El tipo de quiz seleccionado no es válido."), 400
     if difficulty not in DIFFICULTY_LEVELS:
         return jsonify(error="La dificultad seleccionada no es válida."), 400
-    if voice not in ("es-ES-ElviraNeural", "es-ES-AlvaroNeural"):
+    if voice not in ("es-ES-ElviraNeural", "es-ES-AlvaroNeural", "none"):
         return jsonify(error="La voz seleccionada no es válida."), 400
     job_id = uuid.uuid4().hex
     with JOBS_LOCK:
@@ -1058,6 +1068,7 @@ def start_generation():
     subtopics = random.sample(list(TOPIC_SUBTOPICS.get(effective_topic, SUBTOPICS)), 3)
     thread = threading.Thread(
         target=build_video,
+        kwargs={"library": owner()},
         args=(job_id, effective_topic, count, voice, subtopics, random_seed, answer_history, difficulty, style),
         daemon=True,
     )
@@ -1073,7 +1084,7 @@ def start_long_generation():
     topic = str(data.get("topic", "Geografía"))
     voice = str(data.get("voice", "es-ES-ElviraNeural"))
     difficulty = str(data.get("difficulty", "medio")).strip().casefold()
-    if topic not in TOPICS:
+    if topic not in ALL_TOPICS:
         return jsonify(error="El tema seleccionado no es válido."), 400
     if difficulty not in DIFFICULTY_LEVELS:
         return jsonify(error="La dificultad seleccionada no es válida."), 400
@@ -1102,6 +1113,8 @@ def download_video(filename):
 
 
 from studio import studio, LOCK as studio_lock
+from laboratory import lab, WORKER, owner
+app.register_blueprint(lab)
 app.register_blueprint(studio)
 
 
@@ -1109,7 +1122,7 @@ app.register_blueprint(studio)
 def runtime():
     with JOBS_LOCK:
         busy = any(job["status"] in ("queued", "processing") for job in JOBS.values())
-    return jsonify(app="QuizLab", design="Pop", busy=busy or studio_lock.locked())
+    return jsonify(app="QuizLab", design="Pop", busy=busy or studio_lock.locked() or WORKER.locked())
 
 
 if __name__ == "__main__":

@@ -293,6 +293,9 @@ def subject_questions(topic, difficulty):
 def long_questions(topic, difficulty):
     from app import MATH_TOPIC, TOPICS, generate_math_questions
 
+    import temas
+    if topic in temas.TOPICS:
+        return temas.classic(topic, LONG_QUESTION_COUNT, difficulty)
     if topic == LONG_TOPIC:
         return geography_questions(difficulty, LONG_QUESTION_COUNT)
     if topic == MATH_TOPIC:

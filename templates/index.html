@@ -105,7 +105,8 @@
       <a href="/" class="display flex items-center gap-3 text-lg font-bold tracking-tight" aria-label="QuizLab, inicio">
         <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-300 text-sm text-slate-950">Q</span> QUIZLAB
       </a>
-      <a href="/studio" class="rounded-lg bg-emerald-300 px-4 py-2 font-bold text-slate-950">Estudio Shorts ↗</a>
+      <a href="/lab" class="rounded-lg bg-emerald-300 px-4 py-2 font-bold text-slate-950">QuizLab 2.0 ↗</a>
+      <a href="/studio" class="font-bold text-emerald-200">Estudio Shorts ↗</a>
       <span class="flex items-center gap-2 text-xs text-slate-300"><i class="h-2 w-2 rounded-full bg-emerald-300"></i> LOCAL</span>
     </header>
 
@@ -134,11 +135,16 @@
                 <option value="verdadero">Verdadero o falso</option>
               </select>
             </label>
-            <label class="game-field" for="game-topic">Asignatura
-              <select id="game-topic" class="field"><option>Mezcla general</option><option>Historia</option><option>Geografía</option><option>Biología</option><option>Lengua</option><option>Matemáticas</option></select>
+            <label class="game-field" for="game-topic">Temática
+              <select id="game-topic" class="field">
+                {% for subject in long_topics %}
+                <option>{{ subject }}</option>
+                {% endfor %}
+                {% include "topic_groups.html" %}
+              </select>
             </label>
             <label class="game-field" id="game-difficulty-field" for="game-difficulty" hidden>Dificultad
-              <select id="game-difficulty" class="field"><option value="facil">Fácil · banderas conocidas</option><option value="medio" selected>Medio · mezcla</option><option value="dificil">Difícil · banderas parecidas</option></select>
+              <select id="game-difficulty" class="field"><option value="facil">Fácil</option><option value="medio" selected>Medio</option><option value="dificil">Difícil</option></select>
             </label>
             <label class="game-field" for="game-count">Preguntas
               <select id="game-count" class="field"><option value="3">3 preguntas</option><option value="5" selected>5 preguntas</option><option value="10">10 preguntas</option></select>
@@ -188,8 +194,8 @@
         <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-emerald-200">
           <span class="h-px w-8 bg-emerald-300"></span> Generador automático · Shorts 9:16
         </div>
-        <h1 class="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">Un quiz listo para el aula.</h1>
-        <p class="mt-5 max-w-lg text-base leading-7 text-slate-300">Preguntas, voz en español y formato vertical listo para el móvil.</p>
+        <h1 class="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">Crea tu vídeo quiz.</h1>
+        <p class="mt-5 max-w-lg text-base leading-7 text-slate-300">Empieza con la primera pregunta y el reloj, sin locución. El gancho de 3 segundos aparece justo antes de la última pregunta.</p>
 
         <form id="quiz-form" class="mt-9 space-y-6">
           <label class="block text-sm font-medium text-slate-200" for="video-style">Tipo de quiz
@@ -213,14 +219,12 @@
                 <option value="10">10 preguntas</option>
               </select>
             </label>
-            <label class="block text-sm font-medium text-slate-200" for="topic">Asignatura o tema
+            <label class="block text-sm font-medium text-slate-200" for="topic">Temática
               <select id="topic" name="topic" class="field mt-2 h-12 w-full rounded-md px-3 text-sm">
-                <option>Mezcla general</option>
-                <option>Historia</option>
-                <option>Geografía</option>
-                <option>Biología</option>
-                <option>Lengua</option>
-                <option>Matemáticas</option>
+                {% for subject in long_topics %}
+                <option>{{ subject }}</option>
+                {% endfor %}
+                {% include "topic_groups.html" %}
               </select>
             </label>
             <label class="block text-sm font-medium text-slate-200" for="difficulty">Dificultad
@@ -236,12 +240,15 @@
             <div class="flex flex-wrap gap-x-6 gap-y-3">
               <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300"><input class="accent-emerald-300" type="radio" name="voice" value="es-ES-ElviraNeural" checked> Elvira</label>
               <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300"><input class="accent-emerald-300" type="radio" name="voice" value="es-ES-AlvaroNeural"> Álvaro</label>
+              <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-300"><input class="accent-emerald-300" type="radio" name="voice" value="none"> Sin voz</label>
             </div>
+            <p class="mt-2 text-xs leading-5 text-slate-400">La voz empieza al revelar la primera respuesta. Sin voz se mantienen el reloj y la campanilla.</p>
           </fieldset>
           <button id="generate" class="primary flex min-h-16 w-full items-center justify-center gap-3 rounded-md px-5 text-center text-base font-bold sm:text-lg" type="submit">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="2"><path d="m8 5 11 7-11 7V5Z" stroke-linejoin="round"/></svg>
-            <span>Crear Vídeo Quiz (3º ESO)</span>
+            <span>Crear vídeo quiz</span>
           </button>
+          <p class="text-sm leading-6 text-slate-300">Para ajustar los tiempos, los colores y la música, abre <a class="font-semibold text-emerald-200 underline" href="/studio">Estudio Shorts</a>.</p>
         </form>
 
         <section id="status-panel" class="mt-7 hidden" aria-live="polite">
@@ -273,7 +280,7 @@
             </a>
           </div>
         </div>
-        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span>Voz neural fluida</span><span>·</span><span>Tic cada segundo</span><span>·</span><span>Campanilla al revelar</span></div>
+        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400"><span>Progreso por pregunta</span><span>·</span><span>Cuenta atrás de 5 s</span><span>·</span><span>Campanilla al revelar</span></div>
       </section>
     </main>
 
@@ -291,6 +298,7 @@
                 {% for subject in long_topics %}
                 <option{% if subject == "Geografía" %} selected{% endif %}>{{ subject }}</option>
                 {% endfor %}
+                {% include "topic_groups.html" %}
               </select>
             </label>
             <label class="block text-sm font-medium text-slate-200" for="long-difficulty">Dificultad
@@ -375,20 +383,31 @@
 
     const forcedTopics = { general: 'Mezcla general', lugares: 'Geografía', banderas: 'Geografía', animales: 'Biología', fotos: 'Biología' };
 
+    function updateTopicGroups(style, select) {
+      const limited = style === 'imagenes' || Boolean(forcedTopics[style]);
+      if (limited && select.selectedOptions[0]?.closest('[data-extra]')) select.selectedIndex = 0;
+      select.querySelectorAll('[data-extra]').forEach(group => {
+        group.hidden = limited;
+        group.disabled = limited;
+      });
+    }
+
     function updateGameSetup() {
+      updateTopicGroups(gameStyle.value, gameTopic);
       if (forcedTopics[gameStyle.value]) gameTopic.value = forcedTopics[gameStyle.value];
       gameTopic.disabled = Boolean(forcedTopics[gameStyle.value]);
       document.querySelector('#game-setup-count').textContent = gameCount.value.padStart(2, '0');
       document.querySelector('#game-setup-topic').textContent = gameTopic.value.toLocaleUpperCase('es');
       document.querySelector('#game-setup-style').textContent = gameStyle.selectedOptions[0].textContent;
       document.querySelector('#game-preview-format').textContent = gameStyle.value === 'verdadero' ? 'Verdadero / falso' : gameStyle.value === 'clasico' ? 'Clásico' : gameStyle.value === 'banderas' ? 'Banderas' : gameStyle.value === 'lugares' ? 'Lugares' : gameStyle.value === 'animales' ? 'Animales' : 'Visual';
-      document.querySelector('#game-difficulty-field').hidden = gameStyle.value !== 'banderas';
+      document.querySelector('#game-difficulty-field').hidden = !['banderas','clasico','verdadero'].includes(gameStyle.value);
     }
     [gameStyle, gameTopic, gameCount].forEach(control => control.addEventListener('change', updateGameSetup));
     updateGameSetup();
     const videoStyle = document.querySelector('#video-style');
     const videoTopic = document.querySelector('#topic');
     videoStyle.addEventListener('change', () => {
+      updateTopicGroups(videoStyle.value, videoTopic);
       if (forcedTopics[videoStyle.value]) videoTopic.value = forcedTopics[videoStyle.value];
       videoTopic.disabled = Boolean(forcedTopics[videoStyle.value]);
       const note = document.querySelector('#video-style-note');
@@ -402,6 +421,8 @@
         note.hidden = true;
       }
     });
+
+    videoStyle.dispatchEvent(new Event('change'));
 
     function showGameScreen(screen) {
       gameSetup.hidden = screen !== 'setup';

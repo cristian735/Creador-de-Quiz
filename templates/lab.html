@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizLab 2.0 · Producción</title>
+<style>
+*{box-sizing:border-box}body{background:#090f20;color:#eff4ff;font:16px/1.5 system-ui;max-width:1180px;margin:auto;padding:24px}nav,header,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{padding-bottom:20px;border-bottom:1px solid #293754}nav strong{margin-right:auto;letter-spacing:2px}a,b{color:#77f7cb}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.05em;line-height:1.04}h2{letter-spacing:-.03em}p,label,small{color:#bdcbe5}main{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}section{background:#121d34;border:1px solid #253654;border-radius:20px;padding:24px;min-width:0;margin-bottom:20px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}label{font-size:14px;min-width:0}input,select,button{background:#091327;color:white;border:1px solid #384b6e;font:inherit;border-radius:10px;padding:10px;max-width:100%}select,input:not([type=checkbox]){width:100%;display:block}button{cursor:pointer;margin:6px 0;font-weight:650}button:hover{border-color:#72ffce}.primary{background:#70efd0;color:#041c25;width:100%;padding:14px}details{margin:12px 0}summary{cursor:pointer;color:#a6c8ff}#list{max-height:410px;overflow:auto}#list button{width:100%;text-align:left;font-size:14px}#list .active{border-color:#70efd0}video{display:block;width:min(100%,295px);margin:auto;border-radius:16px;background:#060b13;aspect-ratio:9/16}#info,#meta,#chart{overflow-wrap:anywhere}#notice{position:sticky;top:8px;z-index:1;background:#202c47;color:#ffe590;border-radius:12px;padding:10px}#notice:empty{display:none}progress{width:100%;accent-color:#70efd0}#chart div{height:14px;border-radius:10px;background:linear-gradient(90deg,#6889ff,#76edcf);margin:5px 0 16px}#meta button{font-size:13px;margin-left:10px}code{overflow-wrap:anywhere} [hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}body{padding:12px}section{padding:16px}}
+</style>
+<nav><strong>QUIZLAB 2.0</strong><a href="/">Generador de control</a><a href="/studio">Estudio Shorts</a><a href="#analysis">Laboratorio de rendimiento</a></nav>
+<h1>Producción de Shorts</h1><p>Elige tu reto. El reloj comienza en el primer fotograma y la voz entra al revelar la primera respuesta.</p>
+<div id="notice" role="status"></div>
+<main><div><section>
+<h2>Configurar vídeo</h2>
+<form id="create">
+<div class="fields">
+{% set labels=['Ritmo','Formato','Tema del banco','Diseño','Dificultad','Reloj','Voz','Locución'] %}
+{% for k,options in select.items() %}
+<label>{{labels[loop.index0]}}<select name="{{k}}">{% for v in options %}<option value="{{v}}">{{'Progresiva' if v=='auto' else v}}</option>{% endfor %}</select></label>
+{% endfor %}
+</div>
+<p id="estimate"></p><small>El tema se aplica a Progresivo y Verdadero o falso. Los demás formatos tienen banco propio. Dinámico es el punto de partida recomendado.</small>
+<div class="row"><label><input type="checkbox" name="sound" checked> Efectos</label><label><input type="checkbox" name="music"> Música</label><label><input type="checkbox" name="preview"> Borrador 360p</label></div>
+<details><summary>Ollama local opcional</summary><label>Modelo instalado en localhost para ordenar la segunda pregunta<input name="model" placeholder="Vacío para usar reglas locales"></label></details>
+<details><summary>Plan semanal</summary><label><input name="week" type="checkbox"> 7 días × 3 vídeos en Full HD</label><p>Selecciona varios bancos con Ctrl. Sin selección se usa el tema superior. Reto sorpresa combina los bancos y formatos. Se necesitan suficientes preguntas inéditas.</p>
+<select multiple name="categories" size="6">{% for name in select.topic %}<option>{{name}}</option>{% endfor %}</select></details>
+<button class="primary">Añadir a la cola</button></form></section>
+<section><h2>Cola y biblioteca</h2><div id="list"></div></section></div>
+<section><h2>Revisión</h2><video controls playsinline hidden></video><p id="info">Tu vídeo aparecerá aquí. Revisa las respuestas, el sonido y los derechos antes de descargar.</p><progress hidden max="100"></progress><div id="actions" class="row"></div>
+<form id="experiment" hidden><h3>Experimento de una variable</h3><select name="variable"><option value="skin">Diseño</option><option value="timer">Reloj</option><option value="voice">Voz</option><option value="tone">Locución</option></select><select name="value"></select><button>Crear variante con las mismas preguntas</button></form>
+<div id="meta"></div></section></main>
+<section id="analysis"><h2>Laboratorio de rendimiento</h2>
+<p>Selecciona un vídeo de la biblioteca. Registra datos acumulados desde su publicación para la ventana elegida. Deja en blanco lo que desconozcas.</p>
+<form id="metrics"><label>Vídeo<select name="id"></select></label>
+<div class="fields"><label>Ventana<select name="hours"><option value="24">Primeras 24 h</option><option value="48">Primeras 48 h</option></select></label>
+{% for k in fields %}<label>{{k.replace('_',' ')}}<input type="number" step="any" min="0" name="{{k}}"></label>{% endfor %}</div>
+<button>Guardar medición</button></form>
+<details><summary>Importar CSV</summary><p>Usa comas, decimales con punto y la siguiente cabecera. La importación sustituye la medición de ese vídeo y ventana.</p><code>id,hours,{{fields|join(',')}}</code>
+<form id="import"><input type="file" name="csv" required accept=".csv"><button>Importar</button></form></details>
+<div class="fields"><label>Comparar<select id="measure">{% for k in fields %}<option {{'selected' if k=='porcentaje_medio'}}>{{k}}</option>{% endfor %}</select></label><label>Agrupar por<select id="group"><option value="format">Formato</option><option value="skin">Diseño</option><option value="version">Versión</option><option value="id">Vídeo</option></select></label></div>
+<p>Medias simples por grupo y ventana. El tamaño de la muestra se indica junto al valor. La comparación por sí sola no demuestra causalidad.</p><div id="chart"></div></section>
+<script>
+const $=s=>document.querySelector(s),cfg={{select|tojson}},m=$('#metrics').elements,exp=$('#experiment').elements;
+let rows=[],current='',last='';
+function note(s){$('#notice').textContent=s}
+function add(parent,tag,text){let e=document.createElement(tag);e.textContent=text;$(parent).append(e);return e}
+function choose(el,items){el.replaceChildren(...items.map(([v,t])=>new Option(t,v)))}
+function estimate(){$('#estimate').textContent=['28–35 s · 5 preguntas','20–25 s · 4 preguntas','40–50 s · 6 preguntas','60–90 s · 9 preguntas'][$('[name=mode]').selectedIndex]}
+$('[name=mode]').onchange=estimate;estimate()
+exp.variable.onchange=()=>choose(exp.value,cfg[exp.variable.value].map(x=>[x,x]));exp.variable.onchange()
+function chart(){
+ const groups={},key=$('#measure').value,g=$('#group').value;
+ for(const r of rows){
+ const v=r.results[m.hours.value][key];if(v==null)continue;
+ (groups[g==='id'?r.id:r.config[g]]??=[]).push(v)}
+ const data=Object.entries(groups).map(([k,a])=>[k,a.reduce((x,y)=>x+y)/a.length,a.length]).sort((a,b)=>b[1]-a[1]);
+ $('#chart').textContent=data.length?'':'Aún no hay mediciones en esta ventana.';
+ for(const [k,v,n] of data){add('#chart','span',k+' · '+v.toFixed(2)+' (n = '+n+')');add('#chart','div','').style.width=100*v/Math.max(1,data[0][1])+'%'}
+}
+function fill(){const data=rows.find(x=>x.id===m.id.value)?.results[m.hours.value]||{};for(const e of $('#metrics input').parentElement.closest('form').querySelectorAll('input'))e.value=data[e.name]??'';chart()}
+m.hours.onchange=fill;m.id.onchange=fill;$('#measure').onchange=chart;$('#group').onchange=chart;
+async function post(url,data){
+ try{const res=await fetch('/lab/'+url,{method:'POST',body:data});const j=await res.json();if(!res.ok)throw Error(j.error);note('Guardado');if(j.batch||url.includes('experiment')||url.includes('export'))current='';last='';await load();fill()}catch(e){note(e.message)}
+}
+for(const id of ['create','experiment','metrics','import'])$('#'+id).onsubmit=e=>{e.preventDefault();post(id==='experiment'?'action/'+current+'/experiment':id==='import'?'metrics':id,new FormData(e.target))}
+function review(r){
+ let v=$('video'),ready=r.status==='listo',c=r.config;
+ $('progress').hidden=ready;$('progress').value=r.progress;
+ $('#info').textContent=[r.created,r.id,c.version,c.format,c.skin,c.timer,c.voice,c.hook,r.count+' preguntas',r.duration?r.duration+' s':r.status+' '+r.progress+'%',r.error,c.reference?'Original '+c.reference:''].filter(Boolean).join(' · ');
+ if(last===r.id+r.status+r.approved)return;
+ last=r.id+r.status+r.approved;v.pause();v.hidden=!ready;if(ready)v.src='/lab/video/'+r.id;
+ $('#actions').replaceChildren();$('#meta').replaceChildren();$('#experiment').hidden=!ready||c.version!=='2.0';
+ function act(label,a,key=r.id){add('#actions','button',label).onclick=()=>post('action/'+key+'/'+a)}
+ if(!ready){const cancel=['cola','render'].includes(r.status);act(cancel?'Cancelar':'Reanudar',cancel?'cancel':'resume');act(cancel?'Cancelar lote':'Reanudar lote',cancel?'cancel':'resume',r.batch);return}
+ if(c.preview)act('Generar en 1080p','export');
+ if(!r.approved)act('He revisado el vídeo y apruebo la descarga','approve');
+ else{add('#actions','a','Descargar MP4').href=v.src+'?download';add('#actions','a','ZIP del lote y CSV').href='/lab/zip/'+r.batch}
+ add('#meta','h3','Respuestas y referencias');
+ for(const q of r.review){const p=add('#meta','p',q.prompt+' → '+q.answer+' ');if(q.source){const a=document.createElement('a');a.textContent='Referencia';a.href=q.source;a.target='_blank';a.rel='noopener';p.append(a)}}
+ for(const [key,val] of Object.entries(r.meta)){add('#meta','h3',key);for(const s of [].concat(val)){const p=add('#meta','p',s);const b=document.createElement('button');b.textContent='Copiar';b.onclick=async()=>{await navigator.clipboard.writeText(s);note('Copiado')};p.append(b)}}
+}
+async function load(){
+ rows=await(await fetch('/lab/jobs')).json();$('#list').replaceChildren();
+ if(!rows.length){$('#list').textContent='Sin vídeos todavía';chart();return}
+ if(!current)current=rows[0].id;
+ const prev=m.id.value;
+ choose(m.id,rows.filter(r=>r.status==='listo').map(r=>[r.id,r.config.format+' · '+r.id]));
+ m.id.value=prev||current;
+ for(const r of rows){
+ let b=add('#list','button','Día '+r.day+' · '+r.config.format+' · '+r.id.slice(0,6)+' · '+r.status+' '+(r.status==='listo'?'':r.progress+'%'));
+ if(r.id===current){b.className='active';review(r)}
+ b.onclick=()=>{current=r.id;m.id.value=current;fill();load()}
+ }
+ chart()
+}
+async function poll(){try{await load()}catch(e){note(e.message)}setTimeout(poll,rows.some(r=>['cola','render'].includes(r.status))?2000:15000)}
+poll().then(fill)
+</script></html>

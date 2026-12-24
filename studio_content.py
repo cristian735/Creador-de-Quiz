@@ -1,5 +1,6 @@
 """Bancos bilingües del estudio. Cada ficha conserva su evidencia."""
 import json
+import temas
 import random
 from pathlib import Path
 
@@ -28,6 +29,12 @@ FLAGS = [
 def generate(c, used):
     en = c["lang"] == "en"
     count = c["count"]
+    if c["topic"] in temas.TOPICS:
+        level = "auto" if c["level"] == "auto" else temas.LEVELS[int(c["level"])]
+        rows = temas.generate(c["topic"],count,level,used,c["options"])
+        if any(q["key"] in used for q in rows):
+            raise ValueError("Quedan pocas preguntas inéditas. Reduce la cantidad o cambia de tema.")
+        return rows
     pool = []
     topics = ["math", "space", "flags"] if c["topic"] == "mix" else [c["topic"]]
 

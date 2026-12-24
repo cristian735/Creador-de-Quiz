@@ -5,18 +5,20 @@
 *{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1180px;background:#0a101d;color:#edf2ff;font:16px/1.5 system-ui}a,b{color:#73efcf}a{text-decoration:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #293549;padding-bottom:18px}h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.05em;margin:28px 0 0}p,small,label{color:#b4c3db}main{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:24px}section,form{padding:24px;background:#121c2d;border:1px solid #273650;border-radius:22px}form{align-self:start}h2{font-size:18px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}label{font-size:14px}input:not([type=checkbox]),select,textarea,button{display:block;width:100%;margin-top:5px;border-radius:10px;border:1px solid #364866;padding:11px;background:#0a1221;color:white;font:inherit}input{accent-color:#77efd1}button{background:#75efcf;color:#091c24;font-weight:750;border:none;cursor:pointer;margin-top:18px}button:disabled{opacity:.55}video,#empty{display:block;width:min(100%,290px);aspect-ratio:9/16;margin:16px auto;border-radius:18px;background:#060b14}#empty{display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 85% 20%,#4750a9,transparent 58%),linear-gradient(140deg,#231849,#111a38)}#empty b{font-size:56px}#msg{color:#ffd681;white-space:pre-line}textarea{font:14px/1.6 system-ui}li{margin:12px 0;overflow-wrap:anywhere}#review label{display:block;margin:15px 0}[hidden]{display:none!important}@media(max-width:780px){main{grid-template-columns:1fr}body{padding:12px}section,form{padding:16px}.fields>*{min-width:0}}
 </style>
 <header><a href="/">← QUIZLAB</a><small>ESTUDIO &nbsp; / &nbsp; 9:16</small></header>
-<h1>Estudio Shorts</h1><p>Prepara el reto, revisa las soluciones y descarga el vídeo.</p>
+<h1>Estudio Shorts</h1><p>Personaliza el ritmo, el diseño y el sonido de tu quiz vertical. Revisa las respuestas y los créditos antes de descargar el MP4.</p>
 <main><form id="config">
 <h2><b>01</b> &nbsp; Contenido</h2>
 <div class="fields">
-<label>Tema<select name="topic">{% for k,v in topics.items() %}<option value="{{k}}">{{v[0]}}</option>{% endfor %}</select></label>
+<label>Tema<select name="topic">{% for k,v in topics.items() %}<option value="{{k}}">{{v[0]}}</option>{% endfor %}{% include "topic_groups.html" %}</select></label>
 <label>Idioma<select name="lang"><option value="es">Español</option><option value="en">English</option></select></label>
+<small id="languageNote" hidden style="grid-column:1/-1">Banco en español. Los enlaces son referencias generales para la revisión.</small>
 <label>Preguntas<input type="number" name="count" required min="1" max="10" value="3"></label>
 <label>Dificultad<select name="level"><option value="auto">Progresiva</option><option value="0">Fácil</option><option value="1">Media</option><option value="2">Difícil</option></select></label>
 <label>Opciones<select name="options"><option>3</option><option>4</option></select></label>
 <label>Tiempo de respuesta (s)<input name="seconds" type="number" required min="3" max="12" value="5"></label>
 <label>Explicación (s)<input name="hold" type="number" required min="3" max="9" value="4"></label>
-<label>Total objetivo (s)<input id="total" type="number" min="10" max="180" value="31"></label>
+<label>Total objetivo (s)<input id="total" type="number" min="{{ 6 + outro_seconds }}" max="180"></label>
+<small id="timing" style="grid-column:1/-1"></small>
 </div>
 <h2><b>02</b> &nbsp; Dirección visual</h2>
 <div class="fields">
@@ -24,7 +26,7 @@
 <label>Tipografía<select name="font"><option value="sans">Sans</option><option value="serif">Serif</option></select></label>
 <label>Acento<input name="color" placeholder="#a8f4ff" pattern="#[a-fA-F0-9]{6}"></label>
 <label>Fondo<input name="bg" placeholder="#191347" pattern="#[a-fA-F0-9]{6}"></label>
-<label>Entrada<select name="motion"><option value="fade">Fundido</option><option value="slide">Deslizar</option><option value="none">Corte</option></select></label>
+<label>Transición<select name="motion"><option value="fade">Fundido</option><option value="slide">Deslizar</option><option value="none">Corte</option></select></label>
 <label><input name="images" type="checkbox" checked> Pistas visuales</label>
 </div>
 <h2><b>03</b> &nbsp; Sonido</h2>
@@ -46,22 +48,37 @@
 <button id="download">Aprobar y descargar MP4</button></div></section></main>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), f=form.elements, player=$('video'), msg=$('#msg'), total=$('#total');
+const hookSeconds={{ hook_seconds }}, outroSeconds={{ outro_seconds }};
+function extraSeconds(){return outroSeconds+(Number(f.count.value)>1?hookSeconds:0)}
 let id;
 function reset(){
- id=null; player.pause(); player.hidden=true; $('#empty').hidden=false; $('#review').hidden=true;
+ const extra=f.topic.selectedOptions[0]?.closest('[data-extra]');
+ if(extra)f.lang.value='es';
+ f.lang.querySelector('[value=en]').disabled=Boolean(extra);
+ $('#languageNote').hidden=!extra;
+ id=null; player.pause();
+ if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+ player.hidden=true; $('#empty').hidden=false; $('#review').hidden=true;
  $('#approved').checked=false; $('#audience').value=''; msg.textContent='';
- total.value=4+Number(f.count.value)*(Number(f.seconds.value)+Number(f.hold.value));
+ total.value=extraSeconds()+Number(f.count.value)*(Number(f.seconds.value)+Number(f.hold.value));
+ $('#timing').textContent='La primera pregunta aparece sin locución. '+
+   (Number(f.count.value)>1?'Gancho de '+hookSeconds+' s antes de la última pregunta. ':'')+
+   'Cierre de '+outroSeconds+' s.';
  $('#summary').textContent=f.namedItem('style').value+' · '+total.value+' s';
 }
 form.oninput=e=>{if(e.target!==total)reset()};
 total.onchange=()=>{
- const per=Math.max(6,Math.min(21,Math.round((total.value-4)/Math.max(1,f.count.value))));
+ const per=Math.max(6,Math.min(21,Math.round((total.value-extraSeconds())/Math.max(1,f.count.value))));
  f.seconds.value=Math.max(3,Math.min(12,per-f.hold.value));f.hold.value=per-f.seconds.value;reset();
 };
 reset();
 async function post(url,body){
  const res=await fetch('/studio/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!res.ok)throw Error((await res.json()).error);return res;
+ if(!res.ok){
+   const detail=await res.json().catch(()=>null);
+   throw Error(detail?.error || 'No se pudo completar la petición (HTTP '+res.status+').');
+ }
+ return res;
 }
 form.onsubmit=async e=>{
  e.preventDefault();reset();
