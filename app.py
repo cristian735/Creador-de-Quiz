@@ -34,6 +34,8 @@ BACKGROUND_IMAGE_FILE = BASE_DIR / "static" / "quiz_background.png"
 VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
+from search_visibility import configure_search
+configure_search(app)
 JOBS = {}
 JOBS_LOCK = threading.Lock()
 QUESTION_HISTORY_LOCK = threading.Lock()
