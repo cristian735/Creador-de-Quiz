@@ -4,6 +4,10 @@ SITE = "https://creador-de-quiz.onrender.com"
 
 
 def configure_search(app):
+    @app.get("/googlef02e25303d80f50d.html")
+    def google_verification():
+        return app.send_static_file("googlef02e25303d80f50d.html")
+
     @app.get("/robots.txt")
     def robots():
         return Response(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n",
